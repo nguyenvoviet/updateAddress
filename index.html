@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cập nhật Thông tin Khách hàng</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-text-color: #333;
+            --border-color: #ccc;
+            --background-color: #f9f9f9;
+            --container-bg-color: #fff;
+            --input-readonly-bg-color: #eee;
+            --danger-color: #d9534f;
+            --success-bg-color: #d4edda;
+            --success-text-color: #155724;
+            --error-bg-color: #f8d7da;
+            --error-text-color: #721c24;
+            --border-radius: 5px;
+            --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --label-color: var(--primary-color);
+            --label-font-family: inherit;
+            --label-font-size: 1.8em;
+            --label-font-weight: 600;
+            --legend-color: var(--primary-color);
+            --legend-font-family: inherit;
+            --legend-font-size: 1.8em;
+            --legend-font-weight: 600;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            margin: 0;
+            background-color: var(--background-color);
+            color: var(--primary-text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            padding: 20px 30px;
+            background: var(--container-bg-color);
+            box-shadow: var(--box-shadow);
+            box-sizing: border-box;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            flex-shrink: 0;
+            font-size: 2.8em;
+        }
+        
+        #mainForm {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        #mainForm button {
+            margin-top: auto;
+            flex-shrink: 0;
+            font-size: 1.8em;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        
+        label {
+            display: block;
+            font-weight: var(--label-font-weight);
+            margin-bottom: 6px;
+            color: var(--label-color);
+            font-family: var(--label-font-family);
+            font-size: var(--label-font-size);
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%; padding: 12px; box-sizing: border-box;
+            border: 1px solid var(--border-color); border-radius: var(--border-radius);
+            font-size: 2em; transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(0, 86, 179, 0.2);
+        }
+        input[readonly] { background-color: var(--input-readonly-bg-color); cursor: not-allowed; }
+        fieldset { border: 1px solid #ddd; border-radius: var(--border-radius); padding: 15px; margin-bottom: 20px; }
+        
+        legend {
+            font-weight: var(--legend-font-weight);
+            color: var(--legend-color);
+            padding: 0 10px;
+            font-size: var(--legend-font-size);
+            font-family: var(--legend-font-family);
+        }
+        
+        button {
+            display: block; width: 100%; padding: 12px 20px;
+            background-color: var(--primary-color); color: white; border: none;
+            border-radius: var(--border-radius); cursor: pointer; font-size: 1.1em;
+            font-weight: bold; transition: background-color 0.2s;
+        }
+        button:hover:not(:disabled) { background-color: #004494; }
+        button:disabled { 
+                        background-color: #999;
+                        //cursor: wait;
+                        cursor: not-allowed;
+                        opacity: 0.7;
+                        }
+        
+        .text-danger { color: var(--danger-color); }
+        .hidden { display: none; }
+        #message { margin-top: 20px; padding: 15px; border-radius: var(--border-radius); text-align: center; font-weight: bold; }
+        .message-success { background-color: var(--success-bg-color); color: var(--success-text-color); }
+        .message-error { background-color: var(--error-bg-color); color: var(--error-text-color); }
+        
+        .checkbox-group {
+            display: flex; align-items: center; gap: 10px;
+            background-color: #f0f8ff; padding: 12px;
+            border-radius: var(--border-radius); margin-top: 20px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 1.8em;
+            height: 1.8em;
+            min-width: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label { margin-bottom: 0; font-weight: normal; cursor: pointer; }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Cập nhật Thông tin Khách hàng</h2>
+        <form id="mainForm">
+            <div> <input type="hidden" name="token" value="<?= token ?>">
+                <div class="form-group">
+                    <label for="tenKhachHang">Tên khách hàng <span class="text-danger">*</span></label>
+                    <input type="text" id="tenKhachHang" name="tenKhachHang" value="<?= name || '' ?>" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="soDienThoai">Số điện thoại <span class="text-danger">*</span></label>
+                    <input type="text" id="soDienThoai" name="soDienThoai" value="<?= phone || '' ?>" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="diaChiLH_Cu">Địa chỉ liên hệ đã đăng ký <span class="text-danger">*</span></label>
+                    <input type="text" id="diaChiLH_Cu" name="diaChiLH_Cu" value="<?= oldContact || '' ?>" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="diaChiTT_Cu">Địa chỉ thường trú đã đăng ký <span class="text-danger">*</span></label>
+                    <input type="text" id="diaChiTT_Cu" name="diaChiTT_Cu" value="<?= oldPermanent || '' ?>" readonly>
+                </div>
+
+                <fieldset>
+                    <legend>Cập nhật - Địa chỉ liên hệ sau sáp nhập ngày 01/07/2025<span class="text-danger">*</span></legend>
+                    <div class="form-group">
+                        <label for="diaChiLH_TinhThanh">Tỉnh/Thành</label>
+                        <select id="diaChiLH_TinhThanh" name="diaChiLH_TinhThanh" required>
+                            <option value="">-- Bắt buộc chọn --</option>
+                            <? for (var i = 0; i < tinhThanhList.length; i++) { ?>
+                                <option value="<?= tinhThanhList[i] ?>"><?= tinhThanhList[i] ?></option>
+                            <? } ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="diaChiLH_PhuongXa">Phường/Xã</label>
+                        <select id="diaChiLH_PhuongXa" name="diaChiLH_PhuongXa" required>
+                            <option value="">-- Vui lòng chọn Tỉnh/Thành trước --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="diaChiLH_SoNhaDuong">Số nhà, tên đường</label>
+                        <input type="text" id="diaChiLH_SoNhaDuong" name="diaChiLH_SoNhaDuong" placeholder="Ví dụ: 123 Nguyễn Văn Cừ" required>
+                    </div>
+                </fieldset>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="diaChiKhacNhau" name="diaChiKhacNhau" value="Có">
+                    <label for="diaChiKhacNhau">Địa chỉ thường trú khác địa chỉ liên hệ?</label>
+                </div>
+                <div id="diaChiThuongTruBlock" class="hidden">
+                    <fieldset>
+                        <legend>Cập nhật - Địa chỉ thường trú sau sáp nhập ngày 01/07/2025</legend>
+                        <div class="form-group">
+                            <label for="diaChiTT_TinhThanh">Tỉnh/Thành</label>
+                            <select id="diaChiTT_TinhThanh" name="diaChiTT_TinhThanh">
+                                <option value="">-- Chọn Tỉnh/Thành --</option>
+                                <? for (var i = 0; i < tinhThanhList.length; i++) { ?>
+                                    <option value="<?= tinhThanhList[i] ?>"><?= tinhThanhList[i] ?></option>
+                                <? } ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="diaChiTT_PhuongXa">Phường/Xã</label>
+                            <select id="diaChiTT_PhuongXa" name="diaChiTT_PhuongXa">
+                                <option value="">-- Vui lòng chọn Tỉnh/Thành trước --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="diaChiTT_SoNhaDuong">Số nhà, tên đường</label>
+                            <input type="text" id="diaChiTT_SoNhaDuong" name="diaChiTT_SoNhaDuong" placeholder="Ví dụ: 123 Nguyễn Văn Cừ">
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="form-group">
+                    <label for="thongTinKhac">Thông tin khác</label>
+                    <textarea id="thongTinKhac" name="thongTinKhac" rows="3"></textarea>
+                </div>
+            </div>
+            
+            <button type="submit" id="submitButton">Gửi thông tin</button>
+        </form>
+        <div id="message" class="hidden"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Biến lưu trữ dữ liệu địa chỉ từ sheet
+            let diaChiCache = {};
+            
+            // Tham chiếu các phần tử DOM
+            const mainForm = document.getElementById('mainForm');
+            const submitButton = document.getElementById('submitButton');
+            const messageDiv = document.getElementById('message');
+            const checkboxDiaChiKhac = document.getElementById('diaChiKhacNhau');
+            const diaChiThuongTruBlock = document.getElementById('diaChiThuongTruBlock');
+            const diaChiThuongTruInputs = diaChiThuongTruBlock.querySelectorAll('select, input');
+            const diaChiLH_TinhThanh = document.getElementById('diaChiLH_TinhThanh');
+            const diaChiTT_TinhThanh = document.getElementById('diaChiTT_TinhThanh');
+            const diaChiLH_PhuongXa = document.getElementById('diaChiLH_PhuongXa');
+            const diaChiTT_PhuongXa = document.getElementById('diaChiTT_PhuongXa');
+            
+            // Tải dữ liệu địa chỉ từ sheet khi trang load
+            function taiDuLieuDiaChi() {
+                google.script.run
+                    .withSuccessHandler(data => {
+                        diaChiCache = data;
+                        console.log("Đã tải xong dữ liệu địa chỉ từ sheet");
+                    })
+                    .withFailureHandler(error => {
+                        console.error("Lỗi khi tải dữ liệu địa chỉ:", error);
+                        // Fallback: Sử dụng cache tạm nếu không kết nối được
+                        diaChiCache = {
+                            //"Hà Nội": ["Ba Đình", "Hoàn Kiếm", "Đống Đa"],
+                            //"TP.HCM": ["Quận 1", "Quận 3"]
+                            "Thành phố Hồ Chí Minh": ["Xã Tân Nhựt", "Phường Bình Đông", "Xã Bình Chánh", "Xã Bình Hưng", "Xã Bình Lợi", "Xã Hưng Long", "Xã Vĩnh Lộc", "Xã Tân Vĩnh Lộc", "Phường Tân Tạo", "Xã Cần Giờ", "Xã Bình Khánh", "Xã An Thới Đông", "Xã Thạnh An", "Xã Tân An Hội", "Xã An Nhơn Tây", "Xã Bình Mỹ", "Xã Nhuận Đức", "Xã Phú Hòa Đông", "Xã Thái Mỹ", "Xã Củ Chi", "Xã Hóc Môn", "Xã Bà Điểm", "Xã Đông Thạnh", "Xã Xuân Thới Sơn", "Xã Nhà Bè", "Xã Hiệp Phước", "Phường Sài Gòn", "Phường Bến Thành", "Phường Cầu Ông Lãnh", "Phường Tân Định", "Phường Vườn Lài", "Phường Hòa Hưng", "Phường Diên Hồng", "Phường Minh Phụng", "Phường Hòa Bình", "Phường Phú Thọ", "Phường Bình Thới", "Phường An Phú Đông", "Phường Đông Hưng Thuận", "Phường Tân Thới Hiệp", "Phường Trung Mỹ Tây", "Phường Thới An", "Phường Bàn Cờ", "Phường Nhiêu Lộc", "Phường Xuân Hòa", "Phường Vĩnh Hội", "Phường Xóm Chiếu", "Phường Khánh Hội", "Phường Chợ Quán", "Phường Chợ Lớn", "Phường An Đông", "Phường Bình Tiên", "Phường Bình Phú", "Phường Phú Lâm", "Phường Bình Tây", "Phường Tân Thuận", "Phường Phú Thuận", "Phường Tân Mỹ", "Phường Tân Hưng", "Phường Phú Định", "Phường Chánh Hưng", "Phường An Lạc", "Phường Bình Hưng Hòa", "Phường Bình Trị Đông", "Phường Bình Tân", "Phường Gia Định", "Phường Bình Lợi Trung", "Phường Bình Thạnh", "Phường Thạnh Mỹ Tây", "Phường Bình Quới", "Phường Hạnh Thông", "Phường Gò Vấp", "Phường Thông Tây Hội", "Phường An Hội Tây", "Phường An Hội Đông", "Phường Cầu Kiệu", "Phường Phú Nhuận", "Phường An Nhơn", "Phường Đức Nhuận", "Phường Tân Sơn Hòa", "Phường Bảy Hiền", "Phường Tân Bình", "Phường Tân Sơn", "Phường Tân Sơn Nhất", "Phường Tân Hòa", "Phường Phú Thạnh", "Phường Tân Phú", "Phường Phú Thọ Hòa", "Phường Tây Thạnh", "Phường Tân Sơn Nhì", "Phường An Khánh", "Phường Bình Trưng", "Phường Tam Bình", "Phường Thủ Đức", "Phường Cát Lái", "Phường Hiệp Bình", "Phường Tăng Nhơn Phú", "Phường Linh Xuân", "Phường Long Bình", "Phường Long Phước", "Phường Long Trường", "Phường Phước Long", "Xã Kim Long", "Xã Ngãi Giao", "Xã Bình Giã", "Xã Châu Đức", "Xã Nghĩa Thành", "Xã Xuân Sơn", "Đặc khu Côn Đảo", "Xã Đất Đỏ", "Xã Long Điền", "Xã Long Hải", "Xã Phước Hải", "Xã Hồ Tràm", "Xã Bàu Lâm", "Xã Bình Châu", "Xã Xuyên Mộc", "Xã Hòa Hội", "Xã Hòa Hiệp", "Phường Long Hương", "Phường Tam Long", "Phường Bà Rịa", "Phường Vũng Tàu", "Phường Rạch Dừa", "Phường Phước Thắng", "Phường Tam Thắng", "Xã Long Sơn", "Phường Tân Thành", "Phường Phú Mỹ", "Phường Tân Phước", "Phường Tân Hải", "Xã Châu Pha", "Phường Vĩnh Tân", "Xã Bắc Tân Uyên", "Phường Bình Cơ", "Xã Thường Tân", "Phường Tân Uyên", "Xã Trừ Văn Thố", "Xã Bàu Bàng", "Phường Chánh Phú Hòa", "Phường Bến Cát", "Phường Long Nguyên", "Xã Dầu Tiếng", "Phường Tây Nam", "Xã Thanh An", "Xã Long Hòa", "Xã Minh Thạnh", "Xã Phú Giáo", "Xã An Long", "Xã Phước Thành", "Xã Phước Hòa", "Phường Hòa Lợi", "Phường Thới Hòa", "Phường Phú An", "Phường Dĩ An", "Phường Đông Hòa", "Phường Tân Đông Hiệp", "Phường Tân Hiệp", "Phường Bình Dương", "Phường Tân Khánh", "Phường Thủ Dầu Một", "Phường Chánh Hiệp", "Phường Phú Lợi", "Phường An Phú", "Phường Thuận An", "Phường Thuận Giao", "Phường Bình Hòa", "Phường Lái Thiêu"],
+                            "Thành phố Hà Nội": ["Xã Minh Châu", "Xã Quảng Oai", "Xã Suối Hai", "Xã Ba Vì", "Xã Bất Bạt", "Xã Cổ Đô", "Xã Vật Lại", "Xã Yên Bài", "Phường Chương Mỹ", "Xã Xuân Mai", "Xã Hòa Phú", "Xã Phú Nghĩa", "Xã Quảng Bị", "Xã Trần Phú", "Xã Bình Minh", "Xã Đan Phượng", "Xã Ô Diên", "Xã Liên Minh", "Xã Mê Linh", "Xã Yên Lãng", "Xã Hoài Đức", "Xã Thư Lâm", "Xã Đông Anh", "Xã Phúc Thịnh", "Xã Thiên Lộc", "Xã Vĩnh Thanh", "Xã Gia Lâm", "Xã Bát Tràng", "Xã Phù Đổng", "Phường Long Biên", "Phường Phúc Lợi", "Xã Thuận An", "Phường Tây Mỗ", "Xã Sơn Đồng", "Xã An Khánh", "Xã Dương Hòa", "Phường Tây Tựu", "Phường Dương Nội", "Xã Đoài Phương", "Phường Xuân Phương", "Xã Quang Minh", "Xã Tiến Thắng", "Xã Mỹ Đức", "Xã Hồng Sơn", "Xã Hương Sơn", "Xã Phúc Sơn", "Xã Phú Xuyên", "Xã Đại Xuyên", "Xã Chuyên Mỹ", "Xã Phượng Dực", "Xã Phúc Thọ", "Xã Hát Môn", "Xã Phúc Lộc", "Xã Tây Phương", "Xã Quốc Oai", "Xã Kiều Phú", "Xã Hưng Đạo", "Xã Yên Xuân", "Xã Phú Cát", "Xã Hạ Bằng", "Xã Sóc Sơn", "Xã Đa Phúc", "Xã Trung Giã", "Xã Nội Bài", "Xã Kim Anh", "Xã Thạch Thất", "Xã Hòa Lạc", "Xã Thanh Oai", "Xã Dân Hòa", "Phường Phú Lương", "Xã Tam Hưng", "Phường Hoàng Liệt", "Xã Thanh Trì", "Xã Đại Thanh", "Xã Ngọc Hồi", "Xã Thường Tín", "Xã Nam Phù", "Xã Hồng Vân", "Phường Thanh Liệt", "Phường Định Công", "Phường Khương Đình", "Phường Hà Đông", "Phường Yên Sở", "Xã Chương Dương", "Xã Thượng Phúc", "Xã Vân Đình", "Xã Hòa Xá", "Xã Ứng Hòa", "Xã Ứng Thiên", "Phường Ngọc Hà", "Phường Giảng Võ", "Phường Hoàn Kiếm", "Phường Ba Đình", "Phường Văn Miếu - Quốc Tử Giám", "Phường Ô Chợ Dừa", "Phường Láng", "Phường Hồng Hà", "Phường Nghĩa Đô", "Phường Phú Diễn", "Phường Xuân Đỉnh", "Phường Đông Ngạc", "Phường Thượng Cát", "Phường Phú Thượng", "Phường Cầu Giấy", "Phường Từ Liêm", "Phường Tây Hồ", "Phường Thanh Xuân", "Phường Yên Hòa", "Phường Đại Mỗ", "Phường Kim Liên", "Phường Đống Đa", "Phường Bạch Mai", "Phường Yên Nghĩa", "Phường Kiến Hưng", "Phường Hai Bà Trưng", "Phường Tương Mai", "Phường Cửa Nam", "Phường Vĩnh Tuy", "Phường Lĩnh Nam", "Phường Vĩnh Hưng", "Phường Phương Liệt", "Phường Hoàng Mai", "Phường Bồ Đề", "Phường Việt Hưng", "Phường Sơn Tây", "Phường Tùng Thiện"],
+                            "Thành phố Đà Nẵng": ["Phường Hải Vân", "Phường Hòa Xuân", "Xã Hòa Tiến", "Phường Liên Chiểu", "Xã Bà Nà", "Xã Hòa Vang", "Phường Hòa Khánh", "Đặc khu Hoàng Sa", "Phường An Khê", "Phường Cẩm Lệ", "Phường Hòa Cường", "Phường Hải Châu", "Phường Ngũ Hành Sơn", "Phường An Hải", "Phường Sơn Trà", "Phường Thanh Khê", "Xã Trà My", "Xã Trà Đốc", "Xã Trà Liên", "Xã Trà Tân", "Xã Trà Giáp", "Xã Đại Lộc", "Xã Phú Thuận", "Xã Vu Gia", "Xã Hà Nha", "Xã Thượng Đức", "Xã Đông Giang", "Xã Sông Kôn", "Xã Sông Vàng", "Xã Bến Hiên", "Xã Nam Phước", "Xã Thu Bồn", "Xã Duy Nghĩa", "Xã Duy Xuyên", "Xã Hiệp Đức", "Xã Việt An", "Xã Phước Trà", "Xã Thạnh Mỹ", "Xã Bến Giằng", "Xã Nam Giang", "Xã La Êê", "Xã Đắc Pring", "Xã La Dêê", "Xã Trà Tập", "Xã Nam Trà My", "Xã Trà Leng", "Xã Trà Linh", "Xã Trà Vân", "Xã Núi Thành", "Xã Tam Anh", "Xã Tam Hải", "Xã Tam Mỹ", "Xã Đức Phú", "Xã Tam Xuân", "Xã Chiên Đàn", "Xã Tây Hồ", "Xã Phú Ninh", "Xã Khâm Đức", "Xã Phước Chánh", "Xã Phước Năng", "Xã Phước Hiệp", "Xã Phước Thành", "Xã Quế Sơn", "Xã Xuân Phú", "Xã Nông Sơn", "Xã Quế Phước", "Xã Quế Sơn Trung", "Xã Tây Giang", "Xã Avương", "Xã Hùng Sơn", "Xã Thăng Bình", "Xã Thăng Điền", "Xã Thăng An", "Xã Đồng Dương", "Xã Thăng Trường", "Xã Thăng Phú", "Xã Tiên Phước", "Xã Thạnh Bình", "Xã Sơn Cẩm Hà", "Xã Lãnh Ngọc", "Phường Hội An Tây", "Phường Hội An Đông", "Phường Hội An", "Xã Tân Hiệp", "Phường Tam Kỳ", "Phường Quảng Phú", "Phường Hương Trà", "Phường Bàn Thạch", "Phường An Thắng", "Phường Điện Bàn Đông", "Phường Điện Bàn", "Phường Điện Bàn Bắc", "Xã Điện Bàn Tây", "Xã Gò Nổi"],
+                            "Thành phố Cần Thơ": ["Xã Cờ Đỏ", "Xã Đông Hiệp", "Xã Thạnh Phú", "Xã Thới Hưng", "Phường Trung Nhứt", "Xã Trung Hưng", "Xã Phong Điền", "Phường An Bình", "Xã Nhơn Ái", "Xã Trường Long", "Xã Thới Lai", "Xã Trường Thành", "Xã Đông Thuận", "Phường Ô Môn", "Xã Trường Xuân", "Xã Thạnh An", "Xã Vĩnh Thạnh", "Xã Thạnh Quới", "Xã Vĩnh Trinh", "Phường Bình Thủy", "Phường Cái Khế", "Phường Long Tuyền", "Phường Thới An Đông", "Phường Cái Răng", "Phường Hưng Phú", "Phường Tân An", "Phường Ninh Kiều", "Phường Thới Long", "Phường Phước Thới", "Phường Tân Lộc", "Phường Thốt Nốt", "Phường Thuận Hưng", "Xã Châu Thành", "Xã Phú Hữu", "Xã Đông Phước", "Xã Thuận Hòa", "Xã Tân Hòa", "Xã Thạnh Xuân", "Xã Trường Long Tây", "Xã Vĩnh Viễn", "Xã Lương Tâm", "Xã Xà Phiên", "Xã Vĩnh Thuận Đông", "Xã Tân Phước Hưng", "Xã Hiệp Hưng", "Xã Hòa An", "Xã Tân Bình", "Xã Phụng Hiệp", "Xã Thạnh Hòa", "Xã Phương Bình", "Xã Vị Thủy", "Xã Vị Thanh 1", "Xã Vĩnh Tường", "Phường Đại Thành", "Phường Ngã Bảy", "Phường Vị Thanh", "Phường Vị Tân", "Xã Hỏa Lựu", "Phường Long Bình", "Phường Long Mỹ", "Phường Long Phú 1", "Xã Phú Tâm", "Xã An Ninh", "Xã Hồ Đắc Kiện", "Xã An Thạnh", "Xã Cù Lao Dung", "Xã An Lạc Thôn", "Xã Kế Sách", "Xã Thới An Hội", "Xã Nhơn Mỹ", "Xã Đại Hải", "Xã Phong Nẫm", "Xã Đại Ngãi", "Xã Long Phú", "Xã Tân Thạnh", "Xã Trường Khánh", "Xã Mỹ Tú", "Xã Long Hưng", "Xã Mỹ Hương", "Xã Mỹ Phước", "Phường Mỹ Xuyên", "Xã Nhu Gia", "Xã Gia Hòa", "Xã Hòa Tú", "Xã Ngọc Tố", "Xã Phú Lộc", "Xã Vĩnh Lợi", "Xã Lâm Tân", "Xã Tân Long", "Xã Lịch Hội Thượng", "Xã Trần Đề", "Xã Liêu Tú", "Xã Tài Văn", "Xã Thạnh Thới An", "Phường Phú Lợi", "Phường Sóc Trăng", "Phường Ngã Năm", "Phường Mỹ Quới", "Phường Vĩnh Châu", "Phường Khánh Hòa", "Phường Vĩnh Phước", "Xã Lai Hòa", "Xã Vĩnh Hải"],
+                            "Thành phố Hải Phòng": ["Xã An Lão", "Phường Phù Liễn", "Xã An Hưng", "Xã An Trường", "Xã An Khánh", "Xã An Quang", "Đặc khu Bạch Long Vĩ", "Đặc khu Cát Hải", "Xã Kiến Thụy", "Xã Kiến Minh", "Xã Kiến Hải", "Xã Kiến Hưng", "Xã Nghi Dương", "Xã Tiên Lãng", "Xã Chấn Hưng", "Xã Tân Minh", "Xã Quyết Thắng", "Xã Hùng Thắng", "Xã Tiên Minh", "Xã Vĩnh Bảo", "Xã Vĩnh Am", "Xã Vĩnh Thuận", "Xã Nguyễn Bỉnh Khiêm", "Xã Vĩnh Hòa", "Xã Vĩnh Thịnh", "Xã Vĩnh Hải", "Phường An Hải", "Phường An Dương", "Phường An Phong", "Phường Hồng An", "Phường Nam Đồ Sơn", "Phường Đồ Sơn", "Phường Hưng Đạo", "Phường Dương Kinh", "Phường Hải An", "Phường Đông Hải", "Phường Hồng Bàng", "Phường Kiến An", "Phường Lê Chân", "Phường An Biên", "Phường Gia Viên", "Phường Ngô Quyền", "Phường Thủy Nguyên", "Phường Hòa Bình", "Phường Thiên Hương", "Phường Nam Triệu", "Phường Lê Ích Mộc", "Phường Lưu Kiếm", "Phường Bạch Đằng", "Xã Việt Khê", "Xã Kẻ Sặt", "Xã Thượng Hồng", "Xã Bình Giang", "Phường Kinh Môn", "Xã Nguyễn Lương Bằng", "Xã Đường An", "Xã Cẩm Giang", "Phường Việt Hòa", "Phường Tứ Minh", "Xã Mao Điền", "Xã Cẩm Giàng", "Xã Tuệ Tĩnh", "Xã Gia Lộc", "Xã Gia Phúc", "Xã Trường Tân", "Xã Yết Kiêu", "Phường Thạch Khôi", "Xã Phú Thái", "Xã Kim Thành", "Xã Hà Nam", "Xã An Thành", "Xã Lai Khê", "Xã Nam An Phụ", "Xã Nam Sách", "Xã An Phú", "Xã Thái Tân", "Xã Trần Phú", "Xã Hợp Tiến", "Xã Ninh Giang", "Xã Tân An", "Xã Khúc Thừa Dụ", "Xã Hồng Châu", "Xã Vĩnh Lại", "Xã Thanh Hà", "Xã Hà Tây", "Xã Hà Bắc", "Phường Ái Quốc", "Xã Đại Sơn", "Xã Hà Đông", "Xã Thanh Miện", "Xã Nam Thanh Miện", "Xã Hải Hưng", "Xã Bắc Thanh Miện", "Xã Tứ Kỳ", "Xã Chí Minh", "Xã Tân Kỳ", "Xã Nguyên Giáp", "Xã Lạc Phượng", "Phường Lê Đại Hành", "Phường Nguyễn Trãi", "Phường Chu Văn An", "Phường Chí Linh", "Phường Trần Hưng Đạo", "Phường Trần Nhân Tông", "Phường Bắc An Phụ", "Phường Thành Đông", "Phường Tân Hưng", "Phường Lê Thanh Nghị", "Phường Nam Đồng", "Phường Hải Dương", "Phường Trần Liễu", "Phường Phạm Sư Mạnh", "Phường Nhị Chiểu", "Phường Nguyễn Đại Năng"],
+                            "Thành phố Huế": ["Xã A Lưới 2", "Xã A Lưới 4", "Xã A Lưới 5", "Xã A Lưới 1", "Xã A Lưới 3", "Xã Khe Tre", "Xã Chân Mây - Lăng Cô", "Xã Hưng Lộc", "Xã Phú Lộc", "Xã Vinh Lộc", "Xã Nam Đông", "Xã Long Quảng", "Xã Lộc An", "Xã Phú Vang", "Phường Mỹ Thượng", "Xã Phú Vinh", "Phường Thuận An", "Xã Phú Hồ", "Xã Quảng Điền", "Phường Phong Quảng", "Xã Đan Điền", "Phường Hóa Châu", "Phường Hương An", "Phường Phú Xuân", "Phường Kim Long", "Phường An Cựu", "Phường Dương Nỗ", "Phường Thuận Hóa", "Phường Thủy Xuân", "Phường Vỹ Dạ", "Phường Phú Bài", "Phường Hương Thủy", "Phường Thanh Thủy", "Phường Kim Trà", "Phường Hương Trà", "Xã Bình Điền", "Phường Phong Thái", "Phường Phong Dinh", "Phường Phong Phú", "Phường Phong Điền"],
+                            "Đồng Nai": ["Xã Bù Đăng", "Xã Bom Bo", "Xã Đắk Nhau", "Xã Phước Sơn", "Xã Thọ Sơn", "Xã Nghĩa Trung", "Xã Thiện Hưng", "Xã Hưng Phước", "Xã Tân Tiến", "Xã Đa Kia", "Xã Bù Gia Mập", "Xã Đắk Ơ", "Xã Phú Nghĩa", "Xã Đồng Phú", "Xã Đồng Tâm", "Xã Tân Lợi", "Xã Thuận Lợi", "Xã Tân Khai", "Xã Tân Hưng", "Xã Minh Đức", "Xã Tân Quan", "Phường Bình Long", "Xã Lộc Ninh", "Xã Lộc Hưng", "Xã Lộc Quang", "Xã Lộc Thạnh", "Xã Lộc Tấn", "Xã Lộc Thành", "Phường Phước Bình", "Xã Bình Tân", "Xã Phú Riềng", "Xã Long Hà", "Xã Phú Trung", "Phường Bình Phước", "Phường Đồng Xoài", "Phường An Lộc", "Phường Chơn Thành", "Phường Minh Hưng", "Xã Nha Bích", "Phường Phước Long", "Xã Cẩm Mỹ", "Xã Sông Ray", "Xã Xuân Quế", "Xã Xuân Đường", "Xã Xuân Định", "Xã Xuân Đông", "Xã Định Quán", "Xã La Ngà", "Xã Thống Nhất", "Xã Phú Hòa", "Xã Phú Vinh", "Xã Xuân Bắc", "Xã Thanh Sơn", "Xã Long Thành", "Xã An Phước", "Xã Long Phước", "Xã Bình An", "Xã Phước Thái", "Xã Nhơn Trạch", "Xã Đại Phước", "Xã Phước An", "Xã Tân Phú", "Xã Đắk Lua", "Xã Nam Cát Tiên", "Xã Phú Lâm", "Xã Tà Lài", "Xã Dầu Giây", "Xã Gia Kiệm", "Phường Bình Lộc", "Xã Trảng Bom", "Xã An Viễn", "Xã Bình Minh", "Xã Bàu Hàm", "Xã Hưng Thịnh", "Phường Hố Nai", "Xã Trị An", "Phường Tân Triều", "Xã Phú Lý", "Xã Tân An", "Phường Trảng Dài", "Xã Xuân Lộc", "Xã Xuân Phú", "Xã Xuân Thành", "Xã Xuân Hòa", "Phường Trấn Biên", "Phường Long Hưng", "Phường Tam Hiệp", "Phường Biên Hòa", "Phường Long Bình", "Phường Phước Tân", "Phường Tam Phước", "Phường Bảo Vinh", "Phường Xuân Lập", "Phường Long Khánh", "Phường Hàng Gòn"],
+                            "Tây Ninh": ["Xã Bến Lức", "Xã Bình Đức", "Xã Mỹ Yên", "Xã Thạnh Lợi", "Xã Lương Hòa", "Xã Cần Đước", "Xã Long Cang", "Xã Rạch Kiến", "Xã Long Hựu", "Xã Mỹ Lệ", "Xã Tân Lân", "Xã Cần Giuộc", "Xã Tân Tập", "Xã Phước Vĩnh Tây", "Xã Phước Lý", "Xã Mỹ Lộc", "Xã Tầm Vu", "Xã An Lục Long", "Xã Vĩnh Công", "Xã Thuận Mỹ", "Xã Đức Hòa", "Xã Hậu Nghĩa", "Xã Hiệp Hòa", "Xã An Ninh", "Xã Mỹ Hạnh", "Xã Đức Lập", "Xã Hòa Khánh", "Xã Đông Thành", "Xã Đức Huệ", "Xã Bình Thành", "Xã Mỹ Quý", "Xã Mộc Hóa", "Xã Bình Hòa", "Xã Bình Hiệp", "Xã Tân Hưng", "Xã Hưng Điền", "Xã Vĩnh Thạnh", "Xã Vĩnh Châu", "Xã Tân Thạnh", "Xã Tuyên Thạnh", "Xã Hậu Thạnh", "Xã Nhơn Hòa Lập", "Xã Nhơn Ninh", "Xã Tân Trụ", "Xã Vàm Cỏ", "Xã Nhựt Tảo", "Xã Thạnh Hóa", "Xã Tân Tây", "Xã Thạnh Phước", "Xã Thủ Thừa", "Xã Mỹ Thạnh", "Phường Long An", "Xã Tân Long", "Xã Mỹ An", "Xã Vĩnh Hưng", "Xã Khánh Hưng", "Xã Tuyên Bình", "Phường Tân An", "Phường Khánh Hậu", "Phường Kiến Tường", "Xã Bến Cầu", "Xã Long Chữ", "Xã Long Thuận", "Xã Châu Thành", "Xã Hảo Đước", "Xã Hòa Hội", "Xã Ninh Điền", "Xã Phước Vinh", "Phường Tân Ninh", "Phường Thanh Điền", "Xã Dương Minh Châu", "Phường Ninh Thạnh", "Xã Lộc Ninh", "Xã Cầu Khởi", "Phường Bình Minh", "Xã Truông Mít", "Phường Gò Dầu", "Xã Thạnh Đức", "Xã Phước Thạnh", "Phường Gia Lộc", "Xã Tân Biên", "Xã Tân Phú", "Xã Trà Vong", "Xã Tân Lập", "Xã Thạnh Bình", "Xã Tân Châu", "Xã Tân Thành", "Xã Tân Hòa", "Xã Tân Đông", "Xã Tân Hội", "Phường Long Hoa", "Phường Hòa Thành", "Phường Trảng Bàng", "Phường An Tịnh", "Xã Hưng Thuận", "Xã Phước Chỉ"],
+                            "An Giang": ["Xã An Phú", "Xã Vĩnh Hậu", "Xã Khánh Bình", "Xã Nhơn Hội", "Xã Phú Hữu", "Xã Châu Phú", "Xã Vĩnh Thạnh Trung", "Xã Bình Mỹ", "Xã Thạnh Mỹ Tây", "Xã Mỹ Đức", "Xã An Châu", "Xã Vĩnh An", "Xã Bình Hòa", "Xã Cần Đăng", "Xã Tân Phú Trung", "Xã Vĩnh Hanh", "Xã Chợ Mới", "Xã Hội An", "Xã Long Điền", "Xã Long Kiến", "Xã Cù Lao Giêng", "Xã Nhơn Mỹ", "Xã Chợ Vàm", "Xã Phú Tân", "Xã Bình Thạnh Đông", "Xã Hòa Lạc", "Xã Phú Lâm", "Xã Phú An", "Xã Thoại Sơn", "Xã Óc Eo", "Xã Phú Hòa", "Xã Tây Phú", "Xã Định Mỹ", "Xã Vĩnh Trạch", "Xã Ba Chúc", "Xã Cô Tô", "Xã Tri Tôn", "Xã Ô Lâm", "Xã Vĩnh Gia", "Phường Châu Đốc", "Phường Vĩnh Tế", "Phường Bình Đức", "Phường Long Xuyên", "Phường Mỹ Thới", "Xã Mỹ Hòa Hưng", "Phường Long Phú", "Phường Tân Châu", "Xã Châu Phong", "Xã Tân An", "Xã Vĩnh Xương", "Phường Tịnh Biên", "Phường Chi Lăng", "Phường Thới Sơn", "Xã An Cư", "Xã Núi Cấm", "Xã An Biên", "Xã Đông Thái", "Xã Tây Yên", "Xã An Minh", "Xã Đông Hòa", "Xã Đông Hưng", "Xã Tân Thạnh", "Xã Vân Khánh", "Xã Châu Thành", "Xã Bình An", "Xã Thạnh Lộc", "Xã Giang Thành", "Xã Vĩnh Điều", "Xã Giồng Riềng", "Xã Hòa Hưng", "Xã Hòa Thuận", "Xã Long Thạnh", "Xã Ngọc Chúc", "Xã Thạnh Hưng", "Xã Gò Quao", "Xã Định Hòa", "Xã Vĩnh Hòa Hưng", "Xã Vĩnh Tuy", "Xã Hòn Đất", "Xã Mỹ Thuận", "Xã Bình Giang", "Xã Bình Sơn", "Phường Vĩnh Thông", "Xã Sơn Kiên", "Đặc khu Kiên Hải", "Xã Kiên Lương", "Phường Tô Châu", "Xã Hòa Điền", "Xã Hòn Nghệ", "Xã Sơn Hải", "Xã Tân Hiệp", "Xã Tân Hội", "Xã Thạnh Đông", "Xã U Minh Thượng", "Xã Vĩnh Hòa", "Xã Vĩnh Phong", "Xã Vĩnh Bình", "Xã Vĩnh Thuận", "Phường Hà Tiên", "Xã Tiên Hải", "Đặc khu Phú Quốc", "Đặc khu Thổ Châu", "Phường Rạch Giá"],
+                            "Bắc Ninh": ["Xã Xuân Cẩm", "Xã Hiệp Hòa", "Xã Hoàng Vân", "Xã Hợp Thịnh", "Xã Kép", "Xã Lạng Giang", "Xã Tiên Lục", "Xã Tân Dĩnh", "Xã Mỹ Thái", "Xã Lục Nam", "Xã Bắc Lũng", "Xã Bảo Đài", "Xã Lục Sơn", "Xã Cẩm Lý", "Xã Đông Phú", "Xã Nghĩa Phương", "Xã Trường Sơn", "Xã Biển Động", "Xã Lục Ngạn", "Xã Biên Sơn", "Xã Tân Sơn", "Xã Đèo Gia", "Xã Sơn Hải", "Xã Sa Lý", "Xã Nam Dương", "Xã Sơn Động", "Xã Tây Yên Tử", "Xã An Lạc", "Xã Yên Định", "Xã Đại Sơn", "Xã Dương Hưu", "Xã Vân Sơn", "Xã Tuấn Đạo", "Xã Tân Yên", "Xã Nhã Nam", "Xã Phúc Hòa", "Xã Quang Trung", "Xã Ngọc Thiện", "Phường Đa Mai", "Xã Bố Hạ", "Xã Yên Thế", "Xã Tam Tiến", "Xã Xuân Lương", "Xã Đồng Kỳ", "Phường Cảnh Thụy", "Phường Bắc Giang", "Phường Tiền Phong", "Phường Tân Tiến", "Phường Yên Dũng", "Phường Tân An", "Xã Đồng Việt", "Phường Chũ", "Phường Phượng Sơn", "Xã Kiên Lao", "Phường Việt Yên", "Phường Nếnh", "Phường Vân Hà", "Phường Tự Lạn", "Xã Gia Bình", "Xã Nhân Thắng", "Xã Cao Đức", "Xã Đại Lai", "Xã Đông Cứu", "Xã Lương Tài", "Xã Trung Kênh", "Xã Lâm Thao", "Xã Trung Chính", "Xã Tiên Du", "Xã Phật Tích", "Xã Đại Đồng", "Xã Liên Bão", "Xã Tân Chi", "Xã Yên Phong", "Xã Tam Đa", "Xã Văn Môn", "Xã Yên Trung", "Xã Tam Giang", "Phường Võ Cường", "Phường Vũ Ninh", "Phường Hạp Lĩnh", "Phường Kinh Bắc", "Phường Nam Sơn", "Phường Phù Khê", "Phường Từ Sơn", "Phường Đồng Nguyên", "Phường Tam Sơn", "Phường Quế Võ", "Phường Bồng Lai", "Phường Nhân Hòa", "Phường Đào Viên", "Phường Phương Liễu", "Xã Phù Lãng", "Xã Chi Lăng", "Phường Mão Điền", "Phường Thuận Thành", "Phường Song Liễu", "Phường Ninh Xá", "Phường Trí Quả", "Phường Trạm Lộ"],
+                            "Cà Mau": ["Xã Gành Hào", "Xã Định Thành", "Xã An Trạch", "Xã Long Điền", "Xã Đông Hải", "Xã Hòa Bình", "Xã Vĩnh Mỹ", "Xã Vĩnh Hậu", "Xã Hồng Dân", "Xã Ninh Quới", "Xã Ninh Thạnh Lợi", "Xã Vĩnh Lộc", "Xã Phước Long", "Xã Vĩnh Thanh", "Xã Phong Hiệp", "Xã Vĩnh Phước", "Xã Vĩnh Lợi", "Xã Châu Thới", "Xã Hưng Hội", "Phường Bạc Liêu", "Phường Vĩnh Trạch", "Phường Hiệp Thành", "Phường Giá Rai", "Phường Láng Tròn", "Xã Phong Thạnh", "Xã Cái Nước", "Xã Tân Hưng", "Xã Phú Mỹ", "Xã Hưng Mỹ", "Xã Lương Thế Trân", "Xã Đầm Dơi", "Xã Thanh Tùng", "Xã Tân Tiến", "Xã Quách Phẩm", "Xã Tạ An Khương", "Xã Tân Thuận", "Xã Trần Phán", "Xã Đất Mới", "Xã Năm Căn", "Xã Tam Giang", "Xã Phan Ngọc Hiển", "Xã Đất Mũi", "Xã Tân Ân", "Xã Cái Đôi Vàm", "Xã Phú Tân", "Xã Nguyễn Việt Khái", "Xã Thới Bình", "Xã Biển Bạch", "Xã Hồ Thị Kỷ", "Xã Tân Lộc", "Xã Trí Phải", "Xã Sông Đốc", "Xã Trần Văn Thời", "Xã Khánh Bình", "Xã Đá Bạc", "Xã Khánh Hưng", "Phường Lý Văn Lâm", "Xã Nguyễn Phích", "Xã Khánh An", "Xã U Minh", "Xã Khánh Lâm", "Phường An Xuyên", "Phường Tân Thành", "Phường Hòa Thành"],
+                            "Đắk Lắk": ["Xã Ea Nuôl", "Xã Ea Wer", "Xã Buôn Đôn", "Xã Ea Ning", "Xã Dray Bhăng", "Xã Ea Ktur", "Xã Quảng Phú", "Xã Ea Tul", "Xã Cư M’gar", "Xã Cuôr Đăng", "Xã Ea Drông", "Xã Ea Kiết", "Xã Ea M’Droh", "Xã Ea Drăng", "Xã Ea Wy", "Xã Ea Hiao", "Xã Ea H’Leo", "Xã Ea Khăl", "Xã Ea Kar", "Xã Ea Knốp", "Xã Cư Yang", "Xã Ea Ô", "Xã Ea Păl", "Xã Ea Súp", "Xã Ea Rốk", "Xã Ea Bung", "Xã Ia Lốp", "Xã Ia Rvê", "Xã Krông Ana", "Xã Dur Kmăl", "Xã Ea Na", "Xã Krông Bông", "Xã Yang Mao", "Xã Dang Kang", "Xã Cư Pui", "Xã Hòa Sơn", "Xã Pơng Drang", "Xã Krông Búk", "Xã Cư Pơng", "Xã Krông Năng", "Xã Tam Giang", "Xã Dliê Ya", "Xã Phú Xuân", "Xã Krông Pắc", "Xã Ea Phê", "Xã Ea Knuếc", "Xã Ea Kly", "Xã Tân Tiến", "Xã Vụ Bổn", "Xã Liên Sơn Lắk", "Xã Đắk Liêng", "Xã Đắk Phơi", "Xã Nam Ka", "Xã Krông Nô", "Xã M’Drắk", "Xã Cư M’ta", "Xã Cư Prao", "Xã Krông Á", "Xã Ea Riêng", "Xã Ea Trang", "Phường Ea Kao", "Phường Thành Nhất", "Phường Tân An", "Phường Tân Lập", "Phường Buôn Ma Thuột", "Xã Hòa Phú", "Phường Buôn Hồ", "Phường Cư Bao", "Xã Đồng Xuân", "Xã Xuân Lãnh", "Xã Phú Mỡ", "Xã Xuân Phước", "Xã Phú Hòa 1", "Phường Tuy Hòa", "Xã Phú Hòa 2", "Xã Sơn Hòa", "Xã Tây Sơn", "Xã Suối Trai", "Xã Vân Hòa", "Xã Sông Hinh", "Xã Đức Bình", "Xã Ea Bá", "Xã Ea Ly", "Xã Tây Hòa", "Phường Phú Yên", "Xã Hòa Thịnh", "Xã Hòa Mỹ", "Xã Sơn Thành", "Xã Tuy An Bắc", "Xã Tuy An Nam", "Xã Ô Loan", "Xã Tuy An Tây", "Xã Tuy An Đông", "Phường Bình Kiến", "Phường Hòa Hiệp", "Phường Đông Hòa", "Xã Hòa Xuân", "Phường Xuân Đài", "Phường Sông Cầu", "Xã Xuân Cảnh", "Xã Xuân Lộc", "Xã Xuân Thọ"],
+                            "Đồng Tháp": ["Xã Mỹ Thọ", "Phường Mỹ Trà", "Xã Ba Sao", "Xã Bình Hàng Trung", "Xã Mỹ Hiệp", "Xã Phú Cường", "Xã Phong Mỹ", "Xã Phương Thịnh", "Phường Mỹ Ngãi", "Xã Phú Hựu", "Xã Tân Nhuận Đông", "Xã Tân Phú Trung", "Xã Thường Phước", "Xã Long Khánh", "Xã Long Phú Thuận", "Xã Tân Long", "Phường Thường Lạc", "Xã Hòa Long", "Xã Phong Hòa", "Xã Tân Dương", "Xã Lai Vung", "Xã Lấp Vò", "Xã Mỹ An Hưng", "Xã Tân Khánh Trung", "Xã Tràm Chim", "Xã An Hòa", "Xã An Long", "Xã Tam Nông", "Xã Phú Thọ", "Xã Tân Hồng", "Xã An Phước", "Xã Tân Hộ Cơ", "Xã Tân Thành", "Xã Thanh Bình", "Xã Bình Thành", "Xã Tân Thạnh", "Xã Tháp Mười", "Xã Đốc Binh Kiều", "Xã Mỹ Quí", "Xã Thanh Mỹ", "Xã Trường Xuân", "Phường Cao Lãnh", "Phường An Bình", "Phường Hồng Ngự", "Phường Sa Đéc", "Xã Cái Bè", "Xã Hội Cư", "Xã An Hữu", "Xã Mỹ Lợi", "Xã Thanh Hưng", "Xã Hậu Mỹ", "Xã Mỹ Đức Tây", "Xã Mỹ Thiện", "Xã Bình Phú", "Xã Hiệp Đức", "Xã Long Tiên", "Xã Mỹ Thành", "Xã Ngũ Hiệp", "Xã Thạnh Phú", "Xã Châu Thành", "Xã Vĩnh Kim", "Xã Kim Sơn", "Xã Bình Trưng", "Xã Long Định", "Xã Long Hưng", "Xã Tân Hương", "Xã Chợ Gạo", "Xã An Thạnh Thủy", "Xã Bình Ninh", "Xã Tân Thuận Bình", "Xã Mỹ Tịnh An", "Xã Lương Hòa Lạc", "Xã Tân Hòa", "Xã Gia Thuận", "Xã Tân Điền", "Xã Tân Đông", "Xã Gò Công Đông", "Xã Vĩnh Bình", "Xã Đồng Sơn", "Xã Phú Thành", "Xã Long Bình", "Xã Vĩnh Hựu", "Xã Tân Phú Đông", "Xã Tân Thới", "Xã Tân Phước 1", "Xã Hưng Thạnh", "Xã Tân Phước 3", "Xã Tân Phước 2", "Phường Gò Công", "Phường Long Thuận", "Phường Bình Xuân", "Phường Sơn Qui", "Phường Mỹ Tho", "Phường Trung An", "Phường Đạo Thạnh", "Phường Thới Sơn", "Phường Mỹ Phong", "Phường Mỹ Phước Tây", "Phường Thanh Hòa", "Phường Cai Lậy", "Phường Nhị Quý", "Xã Tân Phú"],
+                            "Gia Lai": ["Xã An Lão", "Xã An Vinh", "Xã An Hòa", "Xã An Toàn", "Xã Hoài Ân", "Xã Ân Hảo", "Xã Ân Tường", "Xã Kim Sơn", "Xã Vạn Đức", "Xã Đề Gi", "Xã Cát Tiến", "Xã Phù Cát", "Xã Ngô Mây", "Xã Hòa Hội", "Xã Hội Sơn", "Xã Xuân An", "Xã Bình Dương", "Xã Phù Mỹ", "Xã Phù Mỹ Đông", "Xã An Lương", "Xã Phù Mỹ Bắc", "Xã Phù Mỹ Nam", "Xã Phù Mỹ Tây", "Xã Tây Sơn", "Xã Bình An", "Xã Bình Hiệp", "Xã Bình Phú", "Xã Bình Khê", "Xã Tuy Phước", "Xã Tuy Phước Tây", "Xã Tuy Phước Bắc", "Xã Tuy Phước Đông", "Xã Vân Canh", "Xã Canh Vinh", "Xã Canh Liên", "Xã Vĩnh Thạnh", "Xã Vĩnh Thịnh", "Xã Vĩnh Quang", "Xã Vĩnh Sơn", "Phường Quy Nhơn Tây", "Phường Quy Nhơn", "Phường Quy Nhơn Nam", "Phường Quy Nhơn Đông", "Phường Quy Nhơn Bắc", "Xã Nhơn Châu", "Phường Bình Định", "Phường An Nhơn", "Phường An Nhơn Nam", "Phường An Nhơn Đông", "Phường An Nhơn Bắc", "Xã An Nhơn Tây", "Phường Bồng Sơn", "Phường Hoài Nhơn Tây", "Phường Hoài Nhơn Đông", "Phường Hoài Nhơn Nam", "Phường Hoài Nhơn", "Phường Tam Quan", "Phường Hoài Nhơn Bắc", "Xã Ia Ly", "Xã Chư Păh", "Xã Biển Hồ", "Xã Ia Khươl", "Xã Ia Phí", "Xã Chư Prông", "Xã Bàu Cạn", "Xã Ia Tôr", "Xã Ia Boòng", "Xã Ia Pia", "Xã Ia Lâu", "Xã Ia Mơ", "Xã Ia Púch", "Xã Chư Pưh", "Xã Ia Le", "Xã Ia Hrú", "Xã Ia Ko", "Xã Chư Sê", "Xã Al Bá", "Xã Bờ Ngoong", "Xã Đắk Đoa", "Xã Ia Dơk", "Xã Kon Gang", "Xã Đắk Sơmei", "Xã Mang Yang", "Xã KDang", "Xã Ia Băng", "Xã Đắk Pơ", "Phường An Bình", "Xã Ya Hội", "Xã Đức Cơ", "Xã Ia Krêl", "Xã Ia Dom", "Xã Ia Nan", "Xã Ia Pnôn", "Xã Ia Grai", "Xã Ia Chia", "Xã Ia Hrung", "Xã Ia Krái", "Xã Ia O", "Xã Gào", "Xã Ia Tul", "Xã Pờ Tó", "Xã Ia Pa", "Xã Kbang", "Xã Đắk Rong", "Xã Kông Bơ La", "Xã Tơ Tung", "Xã Krong", "Xã Sơn Lang", "Xã Kông Chro", "Xã Chư Krey", "Xã Chơ Long", "Xã SRó", "Xã Đắk Song", "Xã Ya Ma", "Xã Phú Túc", "Xã Uar", "Xã Ia Rsai", "Xã Ia Dreh", "Xã Ayun", "Xã Hra", "Xã Kon Chiêng", "Xã Lơ Pang", "Xã Phú Thiện", "Xã Chư A Thai", "Xã Ia Hiao", "Phường Hội Phú", "Phường Diên Hồng", "Phường Thống Nhất", "Phường Pleiku", "Phường An Phú", "Phường An Khê", "Xã Cửu An", "Phường Ayun Pa", "Xã Ia Rbol", "Xã Ia Sao"],
+                            "Hưng Yên": ["Xã Ân Thi", "Xã Phạm Ngũ Lão", "Xã Nguyễn Trãi", "Xã Hồng Quang", "Xã Xuân Trúc", "Xã Khoái Châu", "Xã Triệu Việt Vương", "Xã Mễ Sở", "Xã Chí Minh", "Xã Châu Ninh", "Xã Việt Tiến", "Xã Hoàn Long", "Xã Lương Bằng", "Xã Nghĩa Dân", "Xã Đức Hợp", "Xã Hiệp Cường", "Phường Sơn Nam", "Xã Quang Hưng", "Xã Tiên Tiến", "Xã Đoàn Đào", "Xã Tống Trân", "Xã Hoàng Hoa Thám", "Xã Tiên Hoa", "Xã Tiên Lữ", "Xã Tân Hưng", "Xã Văn Giang", "Xã Phụng Công", "Xã Nghĩa Trụ", "Xã Như Quỳnh", "Xã Lạc Đạo", "Xã Đại Đồng", "Xã Yên Mỹ", "Xã Nguyễn Văn Linh", "Xã Việt Yên", "Phường Phố Hiến", "Phường Hồng Châu", "Phường Thượng Hồng", "Phường Mỹ Hào", "Phường Đường Hào", "Xã Đông Hưng", "Xã Đông Quan", "Xã Bắc Đông Hưng", "Phường Trà Lý", "Xã Nam Đông Hưng", "Xã Bắc Đông Quan", "Xã Tiên Hưng", "Xã Nam Tiên Hưng", "Xã Bắc Tiên Hưng", "Xã Đông Tiên Hưng", "Xã Hưng Hà", "Xã Long Hưng", "Xã Thần Khê", "Xã Ngự Thiên", "Xã Hồng Minh", "Xã Tiên La", "Xã Lê Quý Đôn", "Xã Diên Hà", "Xã Kiến Xương", "Xã Bình Nguyên", "Xã Bình Định", "Xã Bình Thanh", "Xã Quang Lịch", "Xã Trà Giang", "Xã Hồng Vũ", "Xã Lê Lợi", "Phường Trần Lãm", "Xã Vũ Quý", "Xã Phụ Dực", "Xã Quỳnh Phụ", "Xã Đồng Bằng", "Xã A Sào", "Xã Tân Tiến", "Xã Quỳnh An", "Xã Nguyễn Du", "Xã Minh Thọ", "Xã Ngọc Lâm", "Xã Thái Thụy", "Xã Đông Thụy Anh", "Xã Bắc Thái Ninh", "Xã Thụy Anh", "Xã Thái Ninh", "Xã Đông Thái Ninh", "Xã Tây Thái Ninh", "Xã Nam Thái Ninh", "Xã Tây Thụy Anh", "Xã Nam Thụy Anh", "Xã Bắc Thụy Anh", "Xã Tiền Hải", "Xã Ái Quốc", "Xã Tây Tiền Hải", "Xã Đồng Châu", "Xã Đông Tiền Hải", "Xã Nam Cường", "Xã Nam Tiền Hải", "Xã Hưng Phú", "Xã Vũ Thư", "Xã Tân Thuận", "Xã Vạn Xuân", "Xã Vũ Tiên", "Xã Thư Trì", "Phường Vũ Phúc", "Phường Thái Bình", "Xã Thư Vũ", "Phường Trần Hưng Đạo"],
+                            "Khánh Hòa": ["Xã Cam Lâm", "Xã Cam An", "Xã Cam Hiệp", "Xã Suối Dầu", "Xã Diên Khánh", "Xã Suối Hiệp", "Xã Diên Điền", "Xã Diên Lạc", "Xã Diên Lâm", "Xã Diên Thọ", "Xã Khánh Sơn", "Xã Đông Khánh Sơn", "Xã Tây Khánh Sơn", "Xã Khánh Vĩnh", "Xã Nam Khánh Vĩnh", "Xã Tây Khánh Vĩnh", "Xã Bắc Khánh Vĩnh", "Xã Trung Khánh Vĩnh", "Đặc khu Trường Sa", "Xã Vạn Ninh", "Xã Đại Lãnh", "Xã Vạn Thắng", "Xã Vạn Hưng", "Xã Tu Bông", "Phường Ba Ngòi", "Phường Cam Linh", "Phường Cam Ranh", "Phường Bắc Cam Ranh", "Xã Nam Cam Ranh", "Phường Nha Trang", "Phường Tây Nha Trang", "Phường Nam Nha Trang", "Phường Bắc Nha Trang", "Phường Ninh Hòa", "Phường Đông Ninh Hòa", "Phường Hòa Thắng", "Xã Bắc Ninh Hòa", "Xã Tân Định", "Xã Nam Ninh Hòa", "Xã Tây Ninh Hòa", "Xã Hòa Trí", "Xã Bác Ái Tây", "Xã Bác Ái", "Xã Bác Ái Đông", "Xã Mỹ Sơn", "Phường Ninh Chử", "Xã Xuân Hải", "Xã Vĩnh Hải", "Xã Ninh Hải", "Xã Ninh Phước", "Xã Phước Dinh", "Xã Phước Hậu", "Xã Phước Hữu", "Xã Ninh Sơn", "Xã Anh Dũng", "Xã Lâm Sơn", "Phường Đô Vinh", "Xã Thuận Bắc", "Xã Công Hải", "Xã Cà Ná", "Xã Phước Hà", "Xã Thuận Nam", "Phường Bảo An", "Phường Phan Rang", "Phường Đông Hải"],
+                            "Lâm Đồng": ["Xã Bắc Bình", "Xã Lương Sơn", "Xã Hải Ninh", "Xã Sông Lũy", "Xã Hồng Thái", "Xã Hòa Thắng", "Xã Phan Sơn", "Xã Hoài Đức", "Xã Đức Linh", "Xã Nam Thành", "Xã Trà Tân", "Xã Tân Minh", "Xã Hàm Tân", "Xã Sơn Mỹ", "Xã Tân Lập", "Xã Hàm Thuận", "Phường Hàm Thắng", "Xã La Dạ", "Xã Đông Giang", "Xã Hàm Liêm", "Phường Bình Thuận", "Xã Hàm Thuận Bắc", "Xã Hồng Sơn", "Xã Hàm Thuận Nam", "Xã Hàm Thạnh", "Xã Hàm Kiệm", "Xã Tuyên Quang", "Xã Tân Thành", "Đặc khu Phú Quý", "Xã Tánh Linh", "Xã Bắc Ruộng", "Xã Đồng Kho", "Xã Nghị Đức", "Xã Suối Kiết", "Xã Liên Hương", "Xã Phan Rí Cửa", "Xã Tuy Phong", "Xã Vĩnh Hảo", "Phường Phan Thiết", "Phường Tiến Thành", "Phường Mũi Né", "Phường Phú Thủy", "Phường La Gi", "Phường Phước Hội", "Xã Tân Hải", "Xã Cư Jút", "Xã Nam Dong", "Xã Đắk Wil", "Phường Bắc Gia Nghĩa", "Xã Quảng Khê", "Xã Tà Đùng", "Xã Quảng Hòa", "Xã Quảng Sơn", "Xã Đức Lập", "Xã Đắk Mil", "Xã Thuận An", "Xã Đắk Sắk", "Xã Kiến Đức", "Xã Quảng Tín", "Xã Nhân Cơ", "Xã Đức An", "Xã Đắk Song", "Xã Trường Xuân", "Xã Thuận Hạnh", "Xã Krông Nô", "Xã Nam Đà", "Xã Quảng Phú", "Xã Nâm Nung", "Xã Tuy Đức", "Xã Quảng Tân", "Xã Quảng Trực", "Phường Nam Gia Nghĩa", "Phường Đông Gia Nghĩa", "Xã Bảo Lâm 1", "Xã Bảo Lâm 4", "Xã Bảo Lâm 2", "Xã Bảo Lâm 5", "Xã Bảo Lâm 3", "Phường 2 - Bảo Lộc", "Xã Cát Tiên", "Xã Đạ Huoai 2", "Xã Đạ Tẻh", "Xã Đạ Huoai", "Xã Cát Tiên 2", "Xã Đạ Huoai 3", "Xã Đạ Tẻh 2", "Xã Cát Tiên 3", "Xã Đạ Tẻh 3", "Xã Đam Rông 1", "Xã Đam Rông 4", "Xã Đam Rông 3", "Xã Đam Rông 2", "Xã Di Linh", "Xã Bảo Thuận", "Xã Hòa Ninh", "Xã Đinh Trang Thượng", "Xã Sơn Điền", "Xã Gia Hiệp", "Xã Hòa Bắc", "Xã D’Ran", "Xã Đơn Dương", "Xã Ka Đô", "Xã Quảng Lập", "Xã Đức Trọng", "Xã Đinh Văn Lâm Hà", "Xã Tà Hine", "Xã Tà Năng", "Xã Hiệp Thạnh", "Xã Ninh Gia", "Xã Tân Hội", "Phường Lang Biang - Đà Lạt", "Xã Lạc Dương", "Xã Nam Ban Lâm Hà", "Xã Phú Sơn Lâm Hà", "Xã Tân Hà Lâm Hà", "Xã Nam Hà Lâm Hà", "Xã Phúc Thọ Lâm Hà", "Phường 1 - Bảo Lộc", "Phường B’Lao", "Phường 3 - Bảo Lộc", "Phường Xuân Hương - Đà Lạt", "Phường Xuân Trường - Đà Lạt", "Phường Lâm Viên - Đà Lạt", "Phường Cam Ly - Đà Lạt"],
+                            "Lào Cai": ["Xã Bắc Hà", "Xã Cốc Lầu", "Xã Bản Liền", "Xã Bảo Nhai", "Xã Tả Củ Tỷ", "Xã Lùng Phình", "Xã Phong Hải", "Xã Bảo Thắng", "Xã Tằng Loỏng", "Phường Lào Cai", "Xã Gia Phú", "Xã Xuân Quang", "Xã Bảo Yên", "Xã Bảo Hà", "Xã Thượng Hà", "Xã Nghĩa Đô", "Xã Phúc Khánh", "Xã Xuân Hòa", "Xã Bát Xát", "Xã Y Tý", "Xã A Mú Sung", "Xã Bản Xèo", "Xã Trịnh Tường", "Xã Dền Sáng", "Xã Mường Hum", "Xã Cốc San", "Xã Mường Khương", "Xã Bản Lầu", "Xã Cao Sơn", "Xã Pha Long", "Xã Si Ma Cai", "Xã Sín Chéng", "Xã Văn Bàn", "Xã Chiềng Ken", "Xã Nậm Chày", "Xã Dương Quỳ", "Xã Khánh Yên", "Xã Minh Lương", "Xã Võ Lao", "Xã Nậm Xé", "Phường Cam Đường", "Xã Hợp Thành", "Phường Sa Pa", "Xã Bản Hồ", "Xã Tả Van", "Xã Mường Bo", "Xã Ngũ Chỉ Sơn", "Xã Tả Phìn", "Xã Lục Yên", "Xã Khánh Hòa", "Xã Mường Lai", "Xã Tân Lĩnh", "Xã Lâm Thượng", "Xã Phúc Lợi", "Xã Mù Cang Chải", "Xã Tú Lệ", "Xã Chế Tạo", "Xã Púng Luông", "Xã Khao Mang", "Xã Lao Chải", "Xã Nậm Có", "Xã Hạnh Phúc", "Xã Phình Hồ", "Xã Trạm Tấu", "Xã Tà Xi Láng", "Xã Trấn Yên", "Phường Nam Cường", "Xã Hưng Khánh", "Xã Lương Thịnh", "Xã Quy Mông", "Phường Âu Lâu", "Xã Việt Hồng", "Xã Liên Sơn", "Xã Thượng Bằng La", "Xã Văn Chấn", "Xã Mỏ Vàng", "Xã Nghĩa Tâm", "Xã Cát Thịnh", "Xã Chấn Thịnh", "Xã Gia Hội", "Xã Sơn Lương", "Phường Nghĩa Lộ", "Xã Mậu A", "Xã Đông Cuông", "Xã Châu Quế", "Xã Xuân Ái", "Xã Tân Hợp", "Xã Lâm Giang", "Xã Phong Dụ Hạ", "Xã Phong Dụ Thượng", "Xã Thác Bà", "Xã Yên Bình", "Xã Bảo Ái", "Xã Cảm Nhân", "Xã Yên Thành", "Phường Văn Phú", "Phường Yên Bái", "Phường Cầu Thia", "Phường Trung Tâm"],
+                            "Nghệ An": ["Xã Anh Sơn", "Xã Thành Bình Thọ", "Xã Nhân Hòa", "Xã Yên Xuân", "Xã Vĩnh Tường", "Xã Anh Sơn Đông", "Xã Con Cuông", "Xã Bình Chuẩn", "Xã Cam Phục", "Xã Châu Khê", "Xã Môn Sơn", "Xã Mậu Thạch", "Xã Diễn Châu", "Xã An Châu", "Xã Minh Châu", "Xã Hùng Châu", "Xã Quảng Châu", "Xã Hải Châu", "Xã Đức Châu", "Xã Tân Châu", "Xã Đô Lương", "Xã Bạch Ngọc", "Xã Lương Sơn", "Xã Bạch Hà", "Xã Văn Hiến", "Xã Thuần Trung", "Xã Hưng Nguyên", "Xã Lam Thành", "Xã Hưng Nguyên Nam", "Xã Yên Trung", "Xã Mường Xén", "Xã Bắc Lý", "Xã Hữu Kiệm", "Xã Chiêu Lưu", "Xã Na Loi", "Xã Huồi Tụ", "Xã Keng Đu", "Xã Mường Típ", "Xã Mường Lống", "Xã Mỹ Lý", "Xã Na Ngoi", "Xã Nậm Cắn", "Xã Vạn An", "Xã Kim Liên", "Xã Thiên Nhẫn", "Xã Đại Huệ", "Xã Nam Đàn", "Xã Nghi Lộc", "Xã Đông Lộc", "Xã Phúc Lộc", "Xã Thần Lĩnh", "Xã Văn Kiều", "Xã Trung Lộc", "Xã Hải Lộc", "Xã Nghĩa Đàn", "Xã Nghĩa Khánh", "Xã Nghĩa Thọ", "Xã Nghĩa Mai", "Xã Nghĩa Hưng", "Xã Nghĩa Lâm", "Xã Nghĩa Lộc", "Xã Quế Phong", "Xã Mường Quàng", "Xã Thông Thụ", "Xã Tiền Phong", "Xã Tri Lễ", "Xã Quỳ Châu", "Xã Châu Tiến", "Xã Châu Bình", "Xã Hùng Chân", "Xã Quỳ Hợp", "Xã Mường Chọng", "Xã Mường Ham", "Xã Châu Hồng", "Xã Châu Lộc", "Xã Tam Hợp", "Xã Minh Hợp", "Xã Quỳnh Lưu", "Xã Quỳnh Phú", "Xã Quỳnh Anh", "Xã Quỳnh Sơn", "Xã Quỳnh Tam", "Xã Quỳnh Văn", "Xã Quỳnh Thắng", "Xã Tân Kỳ", "Xã Nghĩa Đồng", "Xã Tiên Đồng", "Xã Giai Xuân", "Xã Tân Phú", "Xã Tân An", "Xã Nghĩa Hành", "Xã Đại Đồng", "Xã Cát Ngạn", "Xã Hạnh Lâm", "Xã Kim Bảng", "Xã Bích Hào", "Xã Xuân Lâm", "Xã Sơn Lâm", "Xã Hoa Quân", "Xã Tam Đồng", "Xã Tương Dương", "Xã Hữu Khuông", "Xã Lượng Minh", "Xã Nhôn Mai", "Xã Nga My", "Xã Tam Quang", "Xã Tam Thái", "Xã Yên Hòa", "Xã Yên Na", "Xã Yên Thành", "Xã Quan Thành", "Xã Hợp Minh", "Xã Đông Thành", "Xã Quang Đồng", "Xã Bình Minh", "Xã Giai Lạc", "Xã Vân Tụ", "Xã Vân Du", "Phường Trường Vinh", "Phường Thành Vinh", "Phường Vinh Phú", "Phường Vinh Hưng", "Phường Vinh Lộc", "Phường Cửa Lò", "Phường Quỳnh Mai", "Phường Tân Mai", "Phường Hoàng Mai", "Phường Thái Hòa", "Phường Tây Hiếu", "Xã Đông Hiếu"],
+                            "Ninh Bình": ["Xã Bình Mỹ", "Xã Bình Sơn", "Xã Bình Giang", "Xã Bình An", "Xã Bình Lục", "Xã Vĩnh Trụ", "Xã Bắc Lý", "Xã Lý Nhân", "Xã Nam Xang", "Xã Nam Lý", "Xã Trần Thương", "Xã Nhân Hà", "Phường Châu Sơn", "Xã Tân Thanh", "Xã Liêm Hà", "Xã Thanh Bình", "Xã Thanh Lâm", "Xã Thanh Liêm", "Phường Phủ Lý", "Phường Hà Nam", "Phường Phù Vân", "Phường Liêm Tuyền", "Phường Đồng Văn", "Phường Duy Tân", "Phường Duy Hà", "Phường Duy Tiên", "Phường Tiên Sơn", "Phường Tam Chúc", "Phường Lê Hồ", "Phường Kim Bảng", "Phường Nguyễn Uý", "Phường Kim Thanh", "Phường Lý Thường Kiệt", "Xã Giao Thủy", "Xã Giao Ninh", "Xã Giao Bình", "Xã Giao Hòa", "Xã Giao Hưng", "Xã Giao Phúc", "Xã Giao Minh", "Xã Hải Tiến", "Xã Hải Thịnh", "Xã Hải Hậu", "Xã Hải An", "Xã Hải Anh", "Xã Hải Quang", "Xã Hải Xuân", "Xã Hải Hưng", "Xã Nam Trực", "Xã Nam Minh", "Xã Nam Đồng", "Phường Hồng Quang", "Phường Vị Khê", "Xã Nam Ninh", "Xã Nam Hồng", "Xã Nghĩa Hưng", "Xã Quỹ Nhất", "Xã Rạng Đông", "Xã Đồng Thịnh", "Xã Nghĩa Lâm", "Xã Hồng Phong", "Xã Nghĩa Sơn", "Xã Cát Thành", "Xã Cổ Lễ", "Xã Ninh Cường", "Xã Ninh Giang", "Xã Minh Thái", "Xã Trực Ninh", "Xã Quang Hưng", "Xã Vụ Bản", "Xã Minh Tân", "Phường Thành Nam", "Xã Liên Minh", "Xã Hiển Khánh", "Phường Nam Định", "Phường Trường Thi", "Xã Xuân Trường", "Xã Xuân Hưng", "Xã Xuân Hồng", "Xã Xuân Giang", "Xã Ý Yên", "Xã Phong Doanh", "Xã Tân Minh", "Xã Vũ Dương", "Xã Yên Cường", "Xã Yên Đồng", "Xã Vạn Thắng", "Phường Mỹ Lộc", "Phường Thiên Trường", "Phường Đông A", "Xã Gia Viễn", "Xã Gia Hưng", "Xã Gia Phong", "Xã Gia Vân", "Xã Đại Hoàng", "Phường Tây Hoa Lư", "Xã Gia Trấn", "Xã Bình Minh", "Xã Phát Diệm", "Xã Kim Sơn", "Xã Chất Bình", "Xã Định Hóa", "Xã Quang Thiện", "Xã Kim Đông", "Xã Lai Thành", "Xã Nho Quan", "Xã Cúc Phương", "Xã Gia Tường", "Xã Gia Lâm", "Xã Phú Long", "Xã Phú Sơn", "Xã Quỳnh Lưu", "Phường Yên Sơn", "Xã Thanh Sơn", "Xã Yên Khánh", "Phường Đông Hoa Lư", "Xã Khánh Trung", "Xã Khánh Thiện", "Xã Khánh Hội", "Xã Khánh Nhạc", "Xã Yên Mô", "Phường Yên Thắng", "Xã Đồng Thái", "Xã Yên Mạc", "Xã Yên Từ", "Phường Hoa Lư", "Phường Nam Hoa Lư", "Phường Tam Điệp", "Phường Trung Sơn"],
+                            "Phú Thọ": ["Xã Cao Phong", "Xã Thung Nai", "Xã Mường Thàng", "Xã Đà Bắc", "Xã Cao Sơn", "Xã Quy Đức", "Xã Tân Pheo", "Xã Đức Nhàn", "Xã Tiền Phong", "Phường Thống Nhất", "Xã Kim Bôi", "Xã Nật Sơn", "Xã Dũng Tiến", "Xã Mường Động", "Xã Hợp Kim", "Xã Lạc Sơn", "Xã Đại Đồng", "Xã Yên Phú", "Xã Quyết Thắng", "Xã Thượng Cốc", "Xã Nhân Nghĩa", "Xã Ngọc Sơn", "Xã Mường Vang", "Xã An Nghĩa", "Xã Lạc Thủy", "Xã An Bình", "Xã Lương Sơn", "Xã Cao Dương", "Xã Liên Sơn", "Xã Mai Châu", "Xã Bao La", "Xã Mai Hạ", "Xã Pà Cò", "Xã Tân Mai", "Xã Tân Lạc", "Xã Toàn Thắng", "Xã Mường Bi", "Xã Vân Sơn", "Xã Mường Hoa", "Xã Yên Thủy", "Xã Lạc Lương", "Xã Yên Trị", "Phường Hòa Bình", "Phường Kỳ Sơn", "Phường Tân Hòa", "Xã Thịnh Minh", "Xã Cẩm Khê", "Xã Đồng Lương", "Xã Hùng Việt", "Xã Phú Khê", "Xã Tiên Lương", "Xã Vân Bán", "Xã Đoan Hùng", "Xã Bằng Luân", "Xã Tây Cốc", "Xã Chân Mộng", "Xã Chí Đám", "Xã Hạ Hòa", "Xã Văn Lang", "Xã Đan Thượng", "Xã Hiền Lương", "Xã Yên Kỳ", "Xã Vĩnh Chân", "Xã Lâm Thao", "Xã Bản Nguyên", "Xã Phùng Nguyên", "Xã Xuân Lũng", "Xã Phù Ninh", "Xã Bình Phú", "Xã Dân Chủ", "Xã Phú Mỹ", "Xã Trạm Thản", "Xã Tam Nông", "Xã Hiền Quan", "Xã Thọ Văn", "Xã Vạn Xuân", "Xã Tân Sơn", "Xã Lai Đồng", "Xã Xuân Đài", "Xã Long Cốc", "Xã Minh Đài", "Xã Thu Cúc", "Xã Thanh Ba", "Xã Chí Tiên", "Xã Quảng Yên", "Xã Liên Minh", "Xã Đông Thành", "Xã Hoàng Cương", "Xã Thanh Sơn", "Xã Cự Đồng", "Xã Võ Miếu", "Xã Khả Cửu", "Xã Hương Cần", "Xã Yên Sơn", "Xã Văn Miếu", "Xã Thanh Thủy", "Xã Đào Xá", "Xã Tu Vũ", "Xã Yên Lập", "Xã Sơn Lương", "Xã Minh Hòa", "Xã Thượng Long", "Xã Trung Sơn", "Xã Xuân Viên", "Phường Thanh Miếu", "Phường Việt Trì", "Phường Nông Trang", "Phường Vân Phú", "Xã Hy Cương", "Phường Âu Cơ", "Phường Phú Thọ", "Phường Phong Châu", "Xã Bình Tuyền", "Xã Xuân Lãng", "Xã Bình Xuyên", "Xã Bình Nguyên", "Xã Liên Hòa", "Xã Lập Thạch", "Xã Thái Hòa", "Xã Tiên Lữ", "Xã Hợp Lý", "Xã Sơn Đông", "Xã Tam Sơn", "Xã Hải Lựu", "Xã Sông Lô", "Xã Yên Lãng", "Xã Đại Đình", "Xã Tam Đảo", "Xã Đạo Trù", "Xã Tam Dương Bắc", "Xã Tam Dương", "Xã Hoàng An", "Xã Hội Thịnh", "Xã Thổ Tang", "Xã Vĩnh Tường", "Xã Vĩnh Phú", "Xã Vĩnh An", "Xã Vĩnh Hưng", "Xã Vĩnh Thành", "Xã Tam Hồng", "Xã Yên Lạc", "Xã Liên Châu", "Xã Tề Lỗ", "Xã Nguyệt Đức", "Phường Xuân Hòa", "Phường Phúc Yên", "Phường Vĩnh Phúc", "Phường Vĩnh Yên"],
+                            "Quảng Ngãi": ["Xã Đắk Pék", "Xã Đắk Plô", "Xã Xốp", "Xã Đắk Môn", "Xã Đắk Long", "Xã Ngọc Linh", "Xã Đắk Hà", "Xã Đắk Mar", "Xã Đắk Pxi", "Xã Đắk Ui", "Xã Tu Mơ Rông", "Xã Ngọk Réo", "Xã Đắk Tô", "Xã Ngọk Tụ", "Xã Kon Đào", "Xã Ia Đal", "Xã Ia Tơi", "Xã Măng Đen", "Xã Măng Bút", "Xã Kon Plông", "Xã Đắk Rve", "Xã Đắk Kôi", "Xã Kon Braih", "Xã Bờ Y", "Xã Dục Nông", "Xã Sa Loong", "Xã Sa Thầy", "Xã Sa Bình", "Xã Mô Rai", "Xã Rờ Kơi", "Xã Ya Ly", "Xã Đắk Sao", "Xã Đắk Tờ Kan", "Xã Măng Ri", "Phường Đắk Cấm", "Phường Đắk Bla", "Phường Kon Tum", "Xã Đắk Rơ Wa", "Xã Ia Chim", "Xã Ngọk Bay", "Xã Ba Tơ", "Xã Ba Vinh", "Xã Ba Dinh", "Xã Ba Động", "Xã Đặng Thùy Trâm", "Xã Ba Tô", "Xã Ba Vì", "Xã Ba Xa", "Xã Bình Sơn", "Xã Bình Minh", "Xã Đông Sơn", "Xã Bình Chương", "Xã Vạn Tường", "Đặc khu Lý Sơn", "Xã Minh Long", "Xã Sơn Mai", "Xã Mộ Đức", "Xã Mỏ Cày", "Xã Long Phụng", "Xã Lân Phong", "Xã Nghĩa Hành", "Xã Đình Cương", "Xã Phước Giang", "Xã Thiện Tín", "Xã Sơn Hà", "Xã Sơn Kỳ", "Xã Sơn Linh", "Xã Sơn Hạ", "Xã Sơn Thủy", "Xã Sơn Tây Thượng", "Xã Sơn Tây", "Xã Sơn Tây Hạ", "Xã Sơn Tịnh", "Xã Ba Gia", "Xã Trường Giang", "Xã Thọ Phong", "Xã Trà Bồng", "Xã Tây Trà Bồng", "Xã Tây Trà", "Xã Đông Trà Bồng", "Xã Cà Đam", "Xã Thanh Bồng", "Xã Tư Nghĩa", "Xã Vệ Giang", "Xã Nghĩa Giang", "Xã Trà Giang", "Phường Cẩm Thành", "Phường Nghĩa Lộ", "Phường Trương Quang Trọng", "Xã An Phú", "Xã Tịnh Khê", "Phường Đức Phổ", "Phường Trà Câu", "Phường Sa Huỳnh", "Xã Khánh Cường", "Xã Nguyễn Nghiêm"],
+                            "Quảng Ninh": ["Xã Ba Chẽ", "Xã Kỳ Thượng", "Xã Lương Minh", "Xã Bình Liêu", "Xã Lục Hồn", "Xã Hoành Mô", "Xã Tiên Yên", "Đặc khu Cô Tô", "Xã Đầm Hà", "Xã Quảng Tân", "Xã Quảng Hà", "Xã Cái Chiên", "Xã Đường Hoa", "Xã Quảng Đức", "Xã Đông Ngũ", "Xã Điền Xá", "Xã Hải Lạng", "Xã Hải Hòa", "Đặc khu Vân Đồn", "Phường Cẩm Phả", "Phường Cửa Ông", "Phường Quang Hanh", "Phường Mông Dương", "Phường An Sinh", "Phường Bình Khê", "Phường Đông Triều", "Phường Hoàng Quế", "Phường Mạo Khê", "Phường Hồng Gai", "Phường Bãi Cháy", "Phường Hà Lầm", "Phường Cao Xanh", "Phường Tuần Châu", "Phường Việt Hưng", "Phường Hà Tu", "Phường Hoành Bồ", "Phường Hạ Long", "Xã Quảng La", "Xã Thống Nhất", "Phường Móng Cái 1", "Phường Móng Cái 3", "Phường Móng Cái 2", "Xã Hải Sơn", "Xã Hải Ninh", "Xã Vĩnh Thực", "Phường Vàng Danh", "Phường Yên Tử", "Phường Uông Bí", "Phường Hiệp Hòa", "Phường Đông Mai", "Phường Hà An", "Phường Phong Cốc", "Phường Liên Hòa", "Phường Quảng Yên"],
+                            "Quảng Trị": ["Xã Hoàn Lão", "Xã Nam Trạch", "Xã Phong Nha", "Xã Bắc Trạch", "Xã Bố Trạch", "Xã Đông Trạch", "Xã Thượng Trạch", "Xã Lệ Thủy", "Xã Lệ Ninh", "Xã Cam Hồng", "Xã Tân Mỹ", "Xã Sen Ngư", "Xã Kim Ngân", "Xã Trường Phú", "Xã Minh Hóa", "Xã Dân Hóa", "Xã Kim Điền", "Xã Kim Phú", "Xã Tân Thành", "Xã Quảng Ninh", "Xã Trường Ninh", "Xã Ninh Châu", "Xã Trường Sơn", "Xã Hòa Trạch", "Xã Tân Gianh", "Xã Phú Trạch", "Xã Quảng Trạch", "Xã Trung Thuần", "Xã Nam Ba Đồn", "Xã Đồng Lê", "Xã Tuyên Hóa", "Xã Tuyên Phú", "Xã Tuyên Sơn", "Xã Tuyên Lâm", "Xã Tuyên Bình", "Phường Đồng Thuận", "Phường Đồng Sơn", "Phường Đồng Hới", "Phường Ba Đồn", "Phường Bắc Gianh", "Xã Nam Gianh", "Xã Cam Lộ", "Xã Hiếu Giang", "Đặc khu Cồn Cỏ", "Xã Hướng Hiệp", "Xã La Lay", "Xã Tà Rụt", "Xã Ba Lòng", "Xã Đắkrông", "Xã Cửa Việt", "Xã Gio Linh", "Xã Cồn Tiên", "Xã Bến Hải", "Xã Diên Sanh", "Xã Mỹ Thủy", "Xã Vĩnh Định", "Xã Nam Hải Lăng", "Xã Hải Lăng", "Xã Khe Sanh", "Xã Lao Bảo", "Xã A Dơi", "Xã Hướng Lập", "Xã Hướng Phùng", "Xã Tân Lập", "Xã Lìa", "Xã Triệu Phong", "Xã Ái Tử", "Xã Triệu Cơ", "Xã Triệu Bình", "Xã Nam Cửa Việt", "Xã Bến Quan", "Xã Cửa Tùng", "Xã Vĩnh Linh", "Xã Vĩnh Hoàng", "Xã Vĩnh Thủy", "Phường Đông Hà", "Phường Nam Đông Hà", "Phường Quảng Trị"],
+                            "Sơn La": ["Xã Bắc Yên", "Xã Chiềng Sại", "Xã Pắc Ngà", "Xã Xím Vàng", "Xã Tà Xùa", "Xã Tạ Khoa", "Xã Mai Sơn", "Xã Chiềng Mai", "Xã Chiềng Sung", "Xã Đoàn Kết", "Xã Mường Chanh", "Xã Phiêng Pằn", "Xã Chiềng Mung", "Xã Phiêng Cằm", "Xã Mường Bang", "Xã Tà Hộc", "Xã Chiềng Hặc", "Phường Mộc Châu", "Xã Lóng Sập", "Xã Chiềng Sơn", "Xã Mường La", "Xã Chiềng Hoa", "Xã Chiềng Lao", "Xã Mường Bú", "Xã Ngọc Chiến", "Xã Tân Phong", "Xã Kim Bon", "Xã Gia Phù", "Xã Phù Yên", "Xã Mường Cơi", "Xã Suối Tọ", "Xã Tường Hạ", "Xã Mường Chiên", "Xã Quỳnh Nhai", "Xã Mường Giôn", "Xã Mường Sại", "Xã Sông Mã", "Xã Bó Sinh", "Xã Mường Hung", "Xã Chiềng Khoong", "Xã Chiềng Khương", "Xã Nậm Ty", "Xã Chiềng Sơ", "Xã Mường Lầm", "Xã Huổi Một", "Xã Púng Bánh", "Xã Mường Lạn", "Xã Mường Lèo", "Xã Sốp Cộp", "Xã Thuận Châu", "Xã Muổi Nọi", "Xã Mường Khiêng", "Xã Nậm Lầu", "Xã Chiềng La", "Xã Bình Thuận", "Xã Co Mạ", "Xã Long Hẹ", "Xã Mường Bám", "Xã Mường É", "Xã Tô Múa", "Xã Vân Hồ", "Xã Song Khủa", "Xã Xuân Nha", "Xã Yên Châu", "Xã Yên Sơn", "Xã Lóng Phiêng", "Xã Phiêng Khoài", "Phường Chiềng An", "Phường Chiềng Cơi", "Phường Tô Hiệu", "Phường Chiềng Sinh", "Phường Vân Sơn", "Phường Thảo Nguyên", "Phường Mộc Sơn", "Xã Tân Yên"],
+                            "Thái Nguyên": ["Xã Chợ Rã", "Xã Phúc Lộc", "Xã Ba Bể", "Xã Thượng Minh", "Xã Đồng Phúc", "Xã Phủ Thông", "Xã Cẩm Giàng", "Xã Vĩnh Thông", "Xã Phong Quang", "Xã Bạch Thông", "Xã Chợ Đồn", "Xã Yên Thịnh", "Xã Nghĩa Tá", "Xã Yên Phong", "Xã Nam Cường", "Xã Quảng Bạch", "Xã Chợ Mới", "Xã Yên Bình", "Xã Tân Kỳ", "Xã Thanh Mai", "Xã Thanh Thịnh", "Xã Na Rì", "Xã Côn Minh", "Xã Trần Phú", "Xã Cường Lợi", "Xã Xuân Dương", "Xã Văn Lang", "Xã Nà Phặc", "Xã Ngân Sơn", "Xã Bằng Vân", "Xã Hiệp Lực", "Xã Thượng Quan", "Xã Nghiên Loan", "Xã Bằng Thành", "Xã Cao Minh", "Phường Đức Xuân", "Phường Bắc Kạn", "Xã Đại Phúc", "Xã Quân Chu", "Xã An Khánh", "Xã Phú Thịnh", "Xã Đại Từ", "Xã Đức Lương", "Xã La Bằng", "Xã Phú Lạc", "Xã Phú Xuyên", "Xã Vạn Phú", "Xã Định Hóa", "Xã Bình Thành", "Xã Bình Yên", "Xã Trung Hội", "Xã Phú Đình", "Xã Kim Phượng", "Xã Lam Vỹ", "Xã Phượng Tiến", "Xã Đồng Hỷ", "Xã Trại Cau", "Xã Nam Hòa", "Xã Văn Lăng", "Xã Văn Hán", "Xã Quang Sơn", "Xã Phú Bình", "Xã Tân Khánh", "Xã Điềm Thụy", "Xã Kha Sơn", "Xã Tân Thành", "Xã Phú Lương", "Xã Vô Tranh", "Xã Hợp Thành", "Xã Yên Trạch", "Xã Võ Nhai", "Xã Dân Tiến", "Xã La Hiên", "Xã Tràng Xá", "Xã Nghinh Tường", "Xã Sảng Mộc", "Xã Thần Sa", "Phường Phổ Yên", "Phường Phúc Thuận", "Phường Trung Thành", "Phường Vạn Xuân", "Xã Thành Công", "Phường Bách Quang", "Phường Sông Công", "Phường Bá Xuyên", "Xã Tân Cương", "Phường Tích Lương", "Phường Gia Sàng", "Phường Linh Sơn", "Phường Phan Đình Phùng", "Phường Quan Triều", "Phường Quyết Thắng"],
+                            "Thanh Hóa": ["Xã Bá Thước", "Xã Điền Lư", "Xã Cổ Lũng", "Xã Điền Quang", "Xã Văn Nho", "Xã Pù Luông", "Xã Quý Lương", "Xã Thiết Ống", "Xã Cẩm Thủy", "Xã Cẩm Thạch", "Xã Cẩm Vân", "Xã Cẩm Tú", "Xã Cẩm Tân", "Xã Tống Sơn", "Xã Hà Long", "Xã Hà Trung", "Xã Hoạt Giang", "Xã Lĩnh Toại", "Phường Bỉm Sơn", "Xã Hậu Lộc", "Xã Đông Thành", "Xã Vạn Lộc", "Xã Triệu Lộc", "Xã Hoa Lộc", "Xã Hoằng Hóa", "Xã Hoằng Sơn", "Xã Hoằng Châu", "Xã Hoằng Thanh", "Xã Hoằng Giang", "Xã Hoằng Tiến", "Xã Hoằng Phú", "Xã Hoằng Lộc", "Xã Linh Sơn", "Xã Đồng Lương", "Xã Giao An", "Xã Văn Phú", "Xã Yên Khương", "Xã Yên Thắng", "Xã Mường Lát", "Xã Mường Chanh", "Xã Mường Lý", "Xã Nhi Sơn", "Xã Pù Nhi", "Xã Quang Chiểu", "Xã Tam Chung", "Xã Trung Lý", "Xã Nga Sơn", "Xã Ba Đình", "Xã Nga An", "Xã Hồ Vương", "Xã Nga Thắng", "Xã Tân Tiến", "Xã Ngọc Lặc", "Xã Minh Sơn", "Xã Ngọc Liên", "Xã Thạch Lập", "Xã Kiên Thọ", "Xã Nguyệt Ấn", "Xã Như Thanh", "Xã Xuân Du", "Xã Mậu Lâm", "Xã Thanh Kỳ", "Xã Công Chính", "Xã Yên Thọ", "Xã Xuân Thái", "Xã Như Xuân", "Xã Xuân Bình", "Xã Hóa Quỳ", "Xã Thượng Ninh", "Xã Thanh Phong", "Xã Thanh Quân", "Xã Nông Cống", "Xã Trung Chính", "Xã Thắng Lợi", "Xã Thăng Bình", "Xã Trường Văn", "Xã Tượng Lĩnh", "Xã Hồi Xuân", "Xã Hiền Kiệt", "Xã Thiên Phủ", "Xã Nam Xuân", "Xã Phú Lệ", "Xã Phú Xuân", "Xã Trung Thành", "Xã Trung Sơn", "Xã Tam Lư", "Xã Quan Sơn", "Xã Mường Mìn", "Xã Na Mèo", "Xã Sơn Điện", "Xã Sơn Thủy", "Xã Tam Thanh", "Xã Trung Hạ", "Xã Lưu Vệ", "Xã Quảng Bình", "Xã Quảng Chính", "Phường Nam Sầm Sơn", "Xã Quảng Ninh", "Xã Quảng Yên", "Xã Quảng Ngọc", "Xã Tiên Trang", "Xã Kim Tân", "Xã Vân Du", "Xã Ngọc Trạo", "Xã Thạch Bình", "Xã Thạch Quảng", "Xã Thành Vinh", "Xã Thiệu Toán", "Xã Thiệu Hóa", "Xã Thiệu Quang", "Xã Thiệu Trung", "Phường Đông Tiến", "Xã Định Hòa", "Xã Thiệu Tiến", "Xã Lam Sơn", "Xã Sao Vàng", "Xã Thọ Xuân", "Xã Thọ Long", "Xã Xuân Tín", "Xã Xuân Hòa", "Xã Thọ Lập", "Xã Xuân Lập", "Xã Thường Xuân", "Xã Bát Mọt", "Xã Luận Thành", "Xã Tân Thành", "Xã Lương Sơn", "Xã Vạn Xuân", "Xã Xuân Chinh", "Xã Thắng Lộc", "Xã Yên Nhân", "Xã Tân Ninh", "Xã Triệu Sơn", "Xã An Nông", "Xã Thọ Bình", "Xã Đồng Tiến", "Xã Hợp Tiến", "Xã Thọ Ngọc", "Xã Thọ Phú", "Xã Vĩnh Lộc", "Xã Biện Thượng", "Xã Tây Đô", "Xã Yên Định", "Xã Quý Lộc", "Xã Yên Phú", "Xã Định Tân", "Xã Yên Ninh", "Xã Yên Trường", "Phường Sầm Sơn", "Phường Hạc Thành", "Phường Đông Quang", "Phường Hàm Rồng", "Phường Đông Sơn", "Phường Nguyệt Viên", "Phường Quang Trung", "Phường Trúc Lâm", "Phường Quảng Phú", "Phường Tĩnh Gia", "Phường Tân Dân", "Phường Hải Bình", "Phường Ngọc Sơn", "Phường Hải Lĩnh", "Phường Nghi Sơn", "Phường Đào Duy Từ", "Xã Các Sơn", "Xã Trường Lâm"],
+                            "Tỉnh Cao Bằng": ["Xã Bảo Lạc", "Xã Cô Ba", "Xã Cốc Pàng", "Xã Huy Giáp", "Xã Xuân Trường", "Xã Hưng Đạo", "Xã Khánh Xuân", "Xã Sơn Lộ", "Xã Bảo Lâm", "Xã Lý Bôn", "Xã Nam Quang", "Xã Quảng Lâm", "Xã Yên Thổ", "Xã Hạ Lang", "Xã Vinh Quý", "Xã Lý Quốc", "Xã Quang Long", "Xã Thông Nông", "Xã Trường Hà", "Xã Tổng Cọt", "Xã Cần Yên", "Xã Hà Quảng", "Xã Lũng Nặm", "Xã Thanh Long", "Xã Hòa An", "Xã Bạch Đằng", "Xã Nam Tuấn", "Phường Thục Phán", "Xã Kim Đồng", "Phường Tân Giang", "Xã Nguyễn Huệ", "Xã Minh Tâm", "Xã Nguyên Bình", "Xã Tĩnh Túc", "Xã Ca Thành", "Xã Tam Kim", "Xã Phan Thanh", "Xã Thành Công", "Xã Phục Hòa", "Xã Quảng Uyên", "Xã Bế Văn Đàn", "Xã Độc Lập", "Xã Hạnh Phúc", "Xã Trà Lĩnh", "Xã Thạch An", "Xã Đông Khê", "Xã Canh Tân", "Xã Đức Long", "Xã Minh Khai", "Xã Trùng Khánh", "Xã Đoài Dương", "Xã Đàm Thủy", "Xã Đình Phong", "Xã Quang Hán", "Xã Quang Trung", "Phường Nùng Trí Cao"],
+                            "Tỉnh Điện Biên": ["Xã Núa Ngam", "Xã Thanh Nưa", "Xã Mường Nhà", "Xã Mường Pồn", "Xã Sam Mứn", "Xã Thanh An", "Xã Thanh Yên", "Phường Mường Thanh", "Xã Na Son", "Xã Mường Luân", "Xã Tìa Dình", "Xã Pu Nhi", "Xã Xa Dung", "Xã Phình Giàng", "Xã Mường Ảng", "Xã Búng Lao", "Xã Nà Tấu", "Xã Mường Lạn", "Xã Na Sang", "Xã Pa Ham", "Xã Mường Tùng", "Xã Nậm Nèn", "Phường Mường Lay", "Xã Mường Nhé", "Xã Mường Toong", "Xã Sín Thầu", "Xã Nậm Kè", "Xã Quảng Lâm", "Xã Mường Chà", "Xã Chà Tở", "Xã Nà Bủng", "Xã Nà Hỳ", "Xã Si Pa Phìn", "Xã Tủa Chùa", "Xã Tủa Thàng", "Xã Sín Chải", "Xã Sáng Nhè", "Xã Sính Phình", "Xã Tuần Giáo", "Xã Chiềng Sinh", "Xã Mường Mùn", "Xã Pú Nhung", "Xã Quài Tở", "Phường Điện Biên Phủ", "Xã Mường Phăng"],
+                            "Tỉnh Hà Tĩnh": ["Xã Cẩm Xuyên", "Xã Thiên Cầm", "Xã Cẩm Duệ", "Xã Yên Hòa", "Xã Cẩm Hưng", "Xã Cẩm Lạc", "Xã Cẩm Trung", "Xã Cẩm Bình", "Xã Đồng Lộc", "Xã Can Lộc", "Xã Gia Hanh", "Xã Trường Lưu", "Xã Xuân Lộc", "Xã Tùng Lộc", "Xã Đức Thọ", "Xã Đức Thịnh", "Xã Đức Quang", "Xã Đức Đồng", "Xã Đức Minh", "Xã Hương Khê", "Xã Hà Linh", "Xã Hương Phố", "Xã Hương Bình", "Xã Hương Đô", "Xã Hương Xuân", "Xã Phúc Trạch", "Xã Hương Sơn", "Xã Sơn Tây", "Xã Sơn Tiến", "Xã Tứ Mỹ", "Xã Kim Hoa", "Xã Sơn Giang", "Xã Sơn Hồng", "Xã Sơn Kim 1", "Xã Sơn Kim 2", "Xã Kỳ Anh", "Xã Kỳ Xuân", "Phường Sông Trí", "Phường Hải Ninh", "Xã Kỳ Khang", "Xã Kỳ Lạc", "Xã Kỳ Thượng", "Xã Kỳ Hoa", "Xã Kỳ Văn", "Xã Tiên Điền", "Xã Nghi Xuân", "Xã Cổ Đạm", "Xã Đan Hải", "Phường Bắc Hồng Lĩnh", "Xã Lộc Hà", "Xã Thạch Hà", "Xã Hồng Lộc", "Xã Đông Kinh", "Xã Toàn Lưu", "Xã Mai Phụ", "Xã Thạch Xuân", "Xã Việt Xuyên", "Xã Vũ Quang", "Xã Mai Hoa", "Xã Thượng Đức", "Phường Thành Sen", "Phường Hà Huy Tập", "Phường Trần Phú", "Xã Thạch Khê", "Xã Đồng Tiến", "Xã Thạch Lạc", "Phường Nam Hồng Lĩnh", "Phường Hoành Sơn", "Phường Vũng Áng"],
+                            "Tỉnh Lai Châu": ["Xã Bum Tở", "Xã Bum Nưa", "Xã Thu Lũm", "Xã Mù Cả", "Xã Mường Tè", "Xã Pa Ủ", "Xã Tà Tổng", "Xã Hua Bum", "Xã Nậm Hàng", "Xã Lê Lợi", "Xã Mường Mô", "Xã Pa Tần", "Xã Phong Thổ", "Xã Khổng Lào", "Xã Dào San", "Phường Đoàn Kết", "Xã Sì Lở Lầu", "Xã Sin Suối Hồ", "Xã Sìn Hồ", "Xã Nậm Mạ", "Xã Hồng Thu", "Xã Tủa Sín Chải", "Xã Nậm Tăm", "Xã Nậm Cuổi", "Xã Pu Sam Cáp", "Xã Bình Lư", "Xã Bản Bo", "Phường Tân Phong", "Xã Khun Há", "Xã Tả Lèng", "Xã Tân Uyên", "Xã Pắc Ta", "Xã Mường Khoa", "Xã Nậm Sỏ", "Xã Than Uyên", "Xã Khoen On", "Xã Mường Kim", "Xã Mường Than"],
+                            "Tỉnh Lạng Sơn": ["xã Bắc Sơn", "Xã Vũ Lễ", "Xã Vũ Lăng", "Xã Tân Tri", "Xã Hưng Vũ", "Xã Nhất Hòa", "Xã Bình Gia", "Xã Tân Văn", "Xã Thiện Long", "Xã Hoa Thám", "Xã Hồng Phong", "Xã Thiện Thuật", "Xã Quý Hòa", "Xã Thiện Hòa", "Phường Kỳ Lừa", "Xã Đồng Đăng", "Xã Khánh Khê", "Xã Ba Sơn", "Xã Công Sơn", "Xã Cao Lộc", "Xã Tân Đoàn", "Phường Đông Kinh", "Xã Chi Lăng", "Xã Nhân Lý", "Xã Bằng Mạc", "Xã Chiến Thắng", "Xã Vạn Linh", "Xã Quan Sơn", "Xã Đình Lập", "Xã Thái Bình", "Xã Châu Sơn", "Xã Kiên Mộc", "Xã Hữu Lũng", "Xã Cai Kinh", "Xã Thiện Tân", "Xã Yên Bình", "Xã Tân Thành", "Xã Tuấn Sơn", "Xã Hữu Liên", "Xã Vân Nham", "Xã Lộc Bình", "Xã Na Dương", "Xã Xuân Dương", "Xã Thống Nhất", "Xã Khuất Xá", "Xã Lợi Bác", "Xã Mẫu Sơn", "Xã Thất Khê", "Xã Đoàn Kết", "Xã Quốc Việt", "Xã Tràng Định", "Xã Quốc Khánh", "Xã Kháng Chiến", "Xã Tân Tiến", "Xã Na Sầm", "Xã Văn Lãng", "Xã Hội Hoan", "Xã Hoàng Văn Thụ", "Xã Thụy Hùng", "Xã Văn Quan", "Xã Yên Phúc", "Xã Điềm He", "Xã Tri Lễ", "Phường Lương Văn Tri", "Phường Tam Thanh"],
+                            "Tuyên Quang": ["Xã Bắc Mê", "Xã Đường Hồng", "Xã Giáp Trung", "Xã Minh Ngọc", "Xã Minh Sơn", "Xã Yên Cường", "Xã Ngọc Đường", "Xã Bắc Quang", "Xã Vĩnh Tuy", "Xã Bằng Hành", "Xã Đồng Tâm", "Xã Đồng Yên", "Xã Liên Hiệp", "Xã Hùng An", "Xã Tân Quang", "Xã Đồng Văn", "Xã Phố Bảng", "Xã Lũng Phìn", "Xã Lũng Cú", "Xã Sà Phìn", "Xã Yên Minh", "Xã Hoàng Su Phì", "Xã Bản Máy", "Xã Tân Tiến", "Xã Hồ Thầu", "Xã Nậm Dịch", "Xã Pờ Ly Ngài", "Xã Thàng Tín", "Xã Thông Nguyên", "Xã Mèo Vạc", "Xã Khâu Vai", "Xã Sủng Máng", "Xã Tát Ngà", "Xã Niêm Sơn", "Xã Sơn Vĩ", "Xã Quản Bạ", "Xã Cán Tỷ", "Xã Tùng Vài", "Xã Lùng Tám", "Xã Nghĩa Thuận", "Xã Quang Bình", "Xã Yên Thành", "Xã Bằng Lang", "Xã Tiên Yên", "Xã Xuân Giang", "Xã Tân Trịnh", "Xã Tiên Nguyên", "Xã Vị Xuyên", "Xã Bạch Ngọc", "Xã Cao Bồ", "Xã Phú Linh", "Xã Lao Chải", "Xã Linh Hồ", "Xã Minh Tân", "Phường Hà Giang 2", "Xã Thanh Thủy", "Xã Việt Lâm", "Xã Thuận Hòa", "Xã Thượng Sơn", "Xã Tùng Bá", "Xã Pà Vầy Sủ", "Xã Xín Mần", "Xã Nấm Dẩn", "Xã Trung Thịnh", "Xã Khuôn Lùng", "Xã Quảng Nguyên", "Xã Bạch Đích", "Xã Du Già", "Xã Đường Thượng", "Xã Mậu Duệ", "Xã Ngọc Long", "Xã Thắng Mố", "Phường Hà Giang 1", "Xã Chiêm Hoá", "Xã Kim Bình", "Xã Yên Lập", "Xã Tân An", "Xã Hòa An", "Xã Yên Nguyên", "Xã Tân Mỹ", "Xã Kiên Đài", "Xã Tri Phú", "Xã Trung Hà", "Xã Hàm Yên", "Xã Bạch Xa", "Xã Bình Xa", "Xã Thái Hòa", "Xã Hùng Đức", "Xã Phù Lưu", "Xã Thái Sơn", "Xã Yên Phú", "Xã Lâm Bình", "Xã Bình An", "Xã Minh Quang", "Xã Thượng Lâm", "Xã Nà Hang", "Xã Côn Lôn", "Xã Hồng Thái", "Xã Yên Hoa", "Xã Thượng Nông", "Xã Sơn Dương", "Xã Minh Thanh", "Xã Bình Ca", "Xã Hồng Sơn", "Xã Phú Lương", "Xã Trường Sinh", "Xã Đông Thọ", "Xã Tân Thanh", "Xã Sơn Thủy", "Xã Tân Trào", "Xã Yên Sơn", "Xã Lực Hành", "Xã Trung Sơn", "Xã Nhữ Khê", "Phường An Tường", "Xã Hùng Lợi", "Xã Kiến Thiết", "Phường Mỹ Lâm", "Xã Thái Bình", "Xã Xuân Vân", "Xã Tân Long", "Phường Nông Tiến", "Phường Minh Xuân", "Phường Bình Thuận"],
+                            "Vĩnh Long": ["Xã Ba Tri", "Xã Tân Thủy", "Xã An Hiệp", "Xã An Ngãi Trung", "Xã Bảo Thạnh", "Xã Mỹ Chánh Hòa", "Xã Tân Xuân", "Xã Bình Đại", "Xã Châu Hưng", "Xã Thạnh Phước", "Xã Thạnh Trị", "Xã Lộc Thuận", "Xã Phú Thuận", "Xã Thới Thuận", "Xã Phú Túc", "Xã Tiên Thủy", "Xã Giao Long", "Phường Phú Tân", "Xã Tân Phú", "Phường Sơn Đông", "Xã Chợ Lách", "Xã Hưng Khánh Trung", "Xã Phú Phụng", "Xã Vĩnh Thành", "Xã Giồng Trôm", "Xã Châu Hòa", "Xã Hưng Nhượng", "Xã Phước Long", "Xã Lương Hòa", "Xã Lương Phú", "Phường An Hội", "Xã Tân Hào", "Xã Phước Mỹ Trung", "Xã Hòa Hiệp", "Xã Tân Thành Bình", "Xã Nhuận Phú Tân", "Phường Bến Tre", "Xã Mỏ Cày", "Xã An Định", "Xã Thành Thới", "Xã Đồng Khởi", "Xã Hương Mỹ", "Xã Thạnh Phú", "Xã Thạnh Hải", "Xã An Qui", "Xã Đại Điền", "Xã Thạnh Phong", "Xã Quới Điền", "Phường Phú Khương", "Xã Càng Long", "Xã An Trường", "Xã Bình Phú", "Xã Nhị Long", "Xã Tân An", "Xã Cầu Kè", "Xã An Phú Tân", "Xã Phong Thạnh", "Xã Tam Ngãi", "Xã Cầu Ngang", "Xã Mỹ Long", "Xã Nhị Trường", "Xã Hiệp Mỹ", "Xã Vinh Kim", "Xã Ngũ Lạc", "Xã Châu Thành", "Xã Hưng Mỹ", "Xã Hòa Minh", "Phường Hòa Thuận", "Xã Long Hòa", "Xã Song Lộc", "Phường Nguyệt Hóa", "Xã Long Thành", "Xã Đôn Châu", "Xã Đông Hải", "Xã Long Vĩnh", "Xã Tân Hòa", "Xã Tiểu Cần", "Xã Tập Ngãi", "Xã Hùng Hòa", "Xã Đại An", "Xã Trà Cú", "Xã Lưu Nghiệp Anh", "Xã Hàm Giang", "Xã Long Hiệp", "Xã Tập Sơn", "Phường Trà Vinh", "Phường Long Đức", "Phường Nguyệt Hoá", "Phường Duyên Hải", "Phường Trường Long Hòa", "Xã Long Hữu", "Xã Tân Quới", "Xã Mỹ Thuận", "Xã Tân Lược", "Xã Long Hồ", "Xã An Bình", "Xã Phú Quới", "Phường Phước Hậu", "Phường Tân Hạnh", "Phường Thanh Đức", "Xã Cái Nhum", "Xã Bình Phước", "Xã Nhơn Phú", "Xã Tân Long Hội", "Xã Trà Côn", "Xã Tam Bình", "Xã Ngãi Tứ", "Xã Cái Ngang", "Xã Song Phú", "Phường Cái Vồn", "Xã Trà Ôn", "Xã Hòa Bình", "Xã Vĩnh Xuân", "Xã Lục Sĩ Thành", "Xã Trung Thành", "Xã Hiếu Thành", "Xã Hiếu Phụng", "Xã Quới An", "Xã Quới Thiện", "Xã Trung Hiệp", "Xã Trung Ngãi", "Phường Long Châu", "Phường Tân Ngãi", "Phường Bình Minh", "Phường Đông Thành"]
+
+
+                        };
+                    })
+                    .getAllDiaChiFromSheet();
+            }
+            
+            // Gọi hàm tải dữ liệu khi trang load
+            taiDuLieuDiaChi();
+            
+            // Hiển thị/ẩn khối địa chỉ thường trú
+            function toggleDiaChiThuongTru() {
+                const isChecked = checkboxDiaChiKhac.checked;
+                diaChiThuongTruBlock.classList.toggle('hidden', !isChecked);
+                diaChiThuongTruInputs.forEach(input => { input.required = isChecked; });
+            }
+            
+            // Cập nhật danh sách phường/xã khi chọn tỉnh/thành
+            function capNhatPhuongXa(tinhThanh, phuongXaSelect) {
+                phuongXaSelect.innerHTML = '<option value="">-- Đang tải... --</option>';
+                
+                if (tinhThanh && diaChiCache[tinhThanh]) {
+                    // Nếu có trong cache, hiển thị ngay
+                    hienThiPhuongXa(phuongXaSelect, diaChiCache[tinhThanh]);
+                } else if (tinhThanh) {
+                    // Nếu không có trong cache, gọi API để lấy
+                    phuongXaSelect.disabled = true;
+                    google.script.run
+                        .withSuccessHandler(phuongXaList => {
+                            // Lưu vào cache để lần sau sử dụng
+                            diaChiCache[tinhThanh] = phuongXaList;
+                            hienThiPhuongXa(phuongXaSelect, phuongXaList);
+                        })
+                        .withFailureHandler(error => {
+                            console.error('Lỗi khi lấy danh sách Phường/Xã:', error);
+                            phuongXaSelect.innerHTML = '<option value="">-- Có lỗi xảy ra --</option>';
+                            phuongXaSelect.disabled = false;
+                        })
+                        .getPhuongXa(tinhThanh);
+                } else {
+                    phuongXaSelect.innerHTML = '<option value="">-- Vui lòng chọn Tỉnh/Thành trước --</option>';
+                }
+            }
+            
+            // Hiển thị danh sách phường/xã vào select box
+            function hienThiPhuongXa(phuongXaSelect, phuongXaList) {
+                phuongXaSelect.innerHTML = '';
+                if (phuongXaList && phuongXaList.length > 0) {
+                    phuongXaSelect.innerHTML = '<option value="">-- Bắt buộc chọn --</option>';
+                    phuongXaList.forEach(phuongXa => {
+                        const option = new Option(phuongXa, phuongXa);
+                        phuongXaSelect.add(option);
+                    });
+                } else {
+                    phuongXaSelect.innerHTML = '<option value="">-- Không có dữ liệu --</option>';
+                }
+                phuongXaSelect.disabled = false;
+            }
+            
+            // Xử lý khi submit form    
+            function guiForm(event) {
+                event.preventDefault();
+                if (!mainForm.checkValidity()) {
+                    mainForm.reportValidity();
+                    return;
+                }
+                
+                submitButton.textContent = 'Đang xử lý...';
+                submitButton.disabled = true;
+                
+                google.script.run
+                    .withSuccessHandler(response => {
+                        // Hiển thị thông báo thành công
+                        messageDiv.textContent = response;
+                        messageDiv.className = 'message-success';
+                        messageDiv.classList.remove('hidden');
+                        
+                        // Đổi text và giữ nút ở trạng thái disabled vĩnh viễn
+                        submitButton.textContent = 'Đã gửi thành công ✓';
+                        submitButton.disabled = true;
+                        submitButton.style.cursor = 'not-allowed';
+                        
+                        // Thêm style để làm rõ nút đã bị khóa
+                        submitButton.style.opacity = '0.7';
+                        submitButton.style.backgroundColor = '#4CAF50'; // Màu xanh đậm hơn
+                        
+                        // Cuộn lên để hiển thị thông báo
+                        messageDiv.scrollIntoView({ behavior: 'smooth' });
+                    })
+                    .withFailureHandler(error => {
+                        console.error('Lỗi khi gửi form:', error);
+                        messageDiv.textContent = 'Đã xảy ra lỗi. Vui lòng thử lại. ' + error.message;
+                        messageDiv.className = 'message-error';
+                        messageDiv.classList.remove('hidden');
+                        submitButton.textContent = 'Gửi lại thông tin';
+                        submitButton.disabled = false;
+                        submitButton.style.cursor = 'pointer';
+                        submitButton.style.opacity = '1';
+                    })
+                    .processForm(mainForm);
+            }
+            
+            // Gắn sự kiện
+            checkboxDiaChiKhac.addEventListener('change', toggleDiaChiThuongTru);
+            diaChiLH_TinhThanh.addEventListener('change', () => capNhatPhuongXa(diaChiLH_TinhThanh.value, diaChiLH_PhuongXa));
+            diaChiTT_TinhThanh.addEventListener('change', () => capNhatPhuongXa(diaChiTT_TinhThanh.value, diaChiTT_PhuongXa));
+            mainForm.addEventListener('submit', guiForm);
+            
+            // Hiển thị thông báo nếu có
+            messageDiv.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
